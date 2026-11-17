@@ -266,6 +266,7 @@ pub fn instantiate(
         } else {
             0.
         };
+    let cff2 = face.tables().cff2.is_some();
     let family = font_io::name(&face, 1);
     let mut doc = font_io::import_face(bytes, index, face)?;
     doc.family = family;
@@ -326,13 +327,20 @@ pub fn instantiate(
             .map_err(|e| e.to_string())?;
     let mut total = 0usize;
     for (&id, glyph) in &mut doc.glyphs {
-        let shape = sampler
-            .sample_design(id, &Coordinates::new())
-            .map_err(|e| e.to_string())?
-            .shape;
+        match sampler.sample_design(id, &Coordinates::new()) {
+            Ok(sample) => {
+                glyph.advance = sample.shape.advance;
+                glyph.contours = sample.shape.contours;
+            }
+            // CFF2 outlines are relative to the pen origin. If the frozen
+            // CharString fails to load, retain the outline already parsed at
+            // this design location, provided it was successfully read.
+            Err(crate::Error::InvalidGeometry) if cff2 && !glyph.contours.is_empty() => {}
+            Err(error) => return Err(error.to_string()),
+        }
         total = total
             .checked_add(
-                shape
+                glyph
                     .contours
                     .iter()
                     .map(|c| c.segments.len())
@@ -342,8 +350,6 @@ pub fn instantiate(
         if total > font_io::MAX_OUTLINE_SEGMENTS {
             return Err("font_too_large".into());
         }
-        glyph.advance = shape.advance;
-        glyph.contours = shape.contours;
     }
     doc.imported_layout = crate::imported_layout::ImportedLayout::import_native(&doc, &frozen, 0)?;
     if !doc.imported_layout.is_empty() {

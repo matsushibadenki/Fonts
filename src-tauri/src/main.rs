@@ -545,6 +545,14 @@ fn main() {
             )?);
             recovery::start(app.handle().clone());
             app.set_menu(menu::build(app.handle(), locale)?)?;
+            let config = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|config| config.label == "main")
+                .ok_or_else(|| std::io::Error::other("Missing main window configuration"))?;
+            tauri::WebviewWindowBuilder::from_config(app.handle(), config)?.build()?;
             menu::refresh(app.handle());
             floating::restore(app.handle());
             floating::start(app.handle().clone());
@@ -605,6 +613,18 @@ fn main() {
                     publish(app);
                 } else if window.label() == "main" {
                     if files::busy() || font_batch::busy() {
+                        api.prevent_close();
+                        return;
+                    }
+                    // Keep the shared document and independent windows available.
+                    // The Window menu can bring the editor back without reloading it.
+                    if window
+                        .app_handle()
+                        .webview_windows()
+                        .into_values()
+                        .any(|other| other.label() != "main" && other.is_visible().unwrap_or(false))
+                        && window.hide().is_ok()
+                    {
                         api.prevent_close();
                         return;
                     }
@@ -686,6 +706,17 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("Fonts application failed")
         .run(|app, event| {
+            #[cfg(target_os = "macos")]
+            if matches!(
+                event,
+                tauri::RunEvent::Reopen {
+                    has_visible_windows: false,
+                    ..
+                }
+            ) {
+                menu_actions::handle(app, "main_window");
+            }
+
             if let tauri::RunEvent::ExitRequested { api, .. } = event {
                 if files::busy() || font_batch::busy() {
                     api.prevent_exit();

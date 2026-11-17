@@ -212,3 +212,5 @@ fieldset.metrics-form{min-width:0;margin:0;border:0}fieldset.metrics-form:disabl
 .workflow button{white-space:nowrap;flex-shrink:0}
 .family{min-width:0}
 @media(max-width:900px){.workflow button{padding-inline:6px}}
+.postscript-filename{display:inline-flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+.postscript-filename input{flex:none;margin:0}

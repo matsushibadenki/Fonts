@@ -19,7 +19,7 @@
   ],
   "notices": "src-tauri/resources/FONT_ENGINE_NOTICES.txt",
   "external_runtime_fontforge_dependency": false,
-  "gzip_engine": "zlib 1.4 via vendored libz-sys 1.1.32 (static feature)",
+  "gzip_engine": "zlib 1.4 via vendored libz-sys 1.1.33 (static feature)",
   "gzip_reference": "https://zlib.net/",
   "unused_libpng": {
     "version": "1.6.59",

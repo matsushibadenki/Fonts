@@ -77,6 +77,8 @@ pub struct Request {
     output: Output,
     #[serde(default = "default_quality")]
     quality: u32,
+    #[serde(default)]
+    postscript_name: bool,
 }
 #[tauri::command]
 pub async fn color_font_action(
@@ -93,6 +95,7 @@ pub async fn color_font_action(
         revision,
         output,
         quality,
+        postscript_name,
     } = request;
     crate::allowed(&window)?;
     let app = window.app_handle().clone();
@@ -201,9 +204,16 @@ pub async fn color_font_action(
                 Output::Original => original.info.extension.clone(),
                 Output::Woff2 => "woff2".into(),
             };
+            let (filename, bytes) = crate::font_output::prepare_name(
+                crate::font_output::filename(&source_path, &ext),
+                &ext,
+                bytes,
+                postscript_name,
+            )
+            .await?;
             let dialog = rfd::AsyncFileDialog::new()
                 .set_parent(&window)
-                .set_file_name(crate::font_output::filename(&source_path, &ext));
+                .set_file_name(filename);
             #[cfg(not(target_os = "macos"))]
             let dialog = dialog.add_filter("OpenType color font", &[&ext]);
             let Some(file) = dialog.save_file().await else {

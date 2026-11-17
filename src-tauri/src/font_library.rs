@@ -37,14 +37,20 @@ pub enum Operation {
         id: u64,
     },
     Copy {
+        #[serde(default)]
+        postscript_name: bool,
         id: u64,
     },
     Convert {
+        #[serde(default)]
+        postscript_name: bool,
         id: u64,
         format: Format,
     },
     ApplyCmap,
     Export {
+        #[serde(default)]
+        postscript_name: bool,
         family: String,
         #[serde(default)]
         components: bool,
@@ -266,7 +272,10 @@ pub async fn font_library_action(
             .map_err(|e| e.to_string())??;
             crate::files::add_document(&window, doc, None).await?;
         }
-        Operation::Copy { id } => {
+        Operation::Copy {
+            id,
+            postscript_name,
+        } => {
             let e = entry(&app, id)?;
             let parent = window.clone();
             let name = e
@@ -275,20 +284,32 @@ pub async fn font_library_action(
                 .unwrap_or_default()
                 .to_string_lossy()
                 .to_string();
-            let path = tauri::async_runtime::spawn_blocking(move || {
-                rfd::FileDialog::new()
+            let index = e.index;
+            let source = e.path.clone();
+            let bytes =
+                tauri::async_runtime::spawn_blocking(move || font_core::font_io::read(&e.path))
+                    .await
+                    .map_err(|e| e.to_string())??;
+            let ext = std::path::Path::new(&name)
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_owned();
+            let path_and_bytes = tauri::async_runtime::spawn_blocking(move || {
+                let name = crate::font_output::named(name, &ext, &bytes, index, postscript_name);
+                let path = rfd::FileDialog::new()
                     .set_parent(&parent)
                     .set_file_name(name)
-                    .save_file()
+                    .save_file();
+                (path, bytes)
             })
             .await
             .map_err(|e| e.to_string())?;
-            if let Some(path) = path {
-                if protected(&path)? {
+            if let (Some(path), bytes) = path_and_bytes {
+                if protected(&path)? || crate::font_output::same_source(&path, &source) {
                     return Err("font_protected_location".into());
                 }
                 tauri::async_runtime::spawn_blocking(move || {
-                    let bytes = font_core::font_io::read(&e.path)?;
                     font_core::storage::write_bytes(&path, &bytes).map_err(|e| e.to_string())
                 })
                 .await
@@ -301,14 +322,27 @@ pub async fn font_library_action(
             format,
             woff2,
             autohint,
+            postscript_name,
         } => {
             let mut doc = document(&app)?;
             doc.family = family;
-            report =
-                save_font_with_hinting(&window, doc, format, woff2, autohint, components, None)
-                    .await?;
+            report = save_font_with_hinting(
+                &window,
+                doc,
+                format,
+                woff2,
+                autohint,
+                components,
+                None,
+                postscript_name,
+            )
+            .await?;
         }
-        Operation::Convert { id, format } => {
+        Operation::Convert {
+            id,
+            format,
+            postscript_name,
+        } => {
             let e = entry(&app, id)?;
             let source = e.path.clone();
             let mut doc = tauri::async_runtime::spawn_blocking(move || {
@@ -319,7 +353,15 @@ pub async fn font_library_action(
             if let Some(family) = doc.family.strip_suffix(" Edited") {
                 doc.family = family.to_owned();
             }
-            report = save_source_font(&window, doc, format, Default::default(), source).await?;
+            report = save_source_font(
+                &window,
+                doc,
+                format,
+                Default::default(),
+                source,
+                postscript_name,
+            )
+            .await?;
         }
         Operation::ApplyCmap => {
             let (epoch, revision) = {
@@ -525,8 +567,19 @@ pub(crate) async fn save_source_font(
     format: Format,
     woff2: font_core::font_formats::woff2::Options,
     source: PathBuf,
+    postscript_name: bool,
 ) -> Result<Option<ExportReport>, String> {
-    save_font_with_hinting(window, doc, format, woff2, false, false, Some(source)).await
+    save_font_with_hinting(
+        window,
+        doc,
+        format,
+        woff2,
+        false,
+        false,
+        Some(source),
+        postscript_name,
+    )
+    .await
 }
 async fn save_font_with_hinting(
     window: &WebviewWindow,
@@ -536,6 +589,7 @@ async fn save_font_with_hinting(
     autohint: bool,
     components: bool,
     source: Option<PathBuf>,
+    postscript_name: bool,
 ) -> Result<Option<ExportReport>, String> {
     if autohint
         && !matches!(
@@ -643,6 +697,9 @@ async fn save_font_with_hinting(
         .as_ref()
         .map(|p| crate::font_output::filename(p, format.extension()))
         .unwrap_or_else(|| format!("{filename}.{}", format.extension()));
+    let (filename, bytes) =
+        crate::font_output::prepare_name(filename, format.extension(), bytes, postscript_name)
+            .await?;
     let dialog = rfd::AsyncFileDialog::new()
         .set_parent(&parent)
         .set_title(format.label())

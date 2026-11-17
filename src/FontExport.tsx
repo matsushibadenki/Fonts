@@ -1,3 +1,4 @@
+import {PostScriptFilename} from './PostScriptFilename';
 import {hintingLabels,hintingError} from './hinting-i18n';
 import {woff2Labels} from './woff2-i18n';
 import {useEffect,useRef,useState} from 'react';
@@ -12,6 +13,7 @@ export function FontExport({state,onOpenChange,buttonRef}:{state:Snapshot;button
   const dialog=useRef<HTMLDialogElement>(null);
   const pending=useRef(false);
   const [family,setFamily]=useState(state.family);
+  const [postscriptName,setPostscriptName]=useState(false);
   const [format,setFormat]=useState('ttf');
   const [outline,setOutline]=useState('true_type');
   const [quality,setQuality]=useState(9);
@@ -29,7 +31,7 @@ export function FontExport({state,onOpenChange,buttonRef}:{state:Snapshot;button
   const save=async()=>{
     if(pending.current)return;
     pending.current=true;setBusy(true);setError('');setReport(null);
-    try{const result=await invoke<{path:string;bytes:number;verified:boolean}|null>('font_library_action',{operation:{type:'export',family,format,components:components&&canComponents,autohint:auto&&canAuto,woff2:{outline,quality}}});if(result?.verified)setReport(result);else if(result)dialog.current?.close();}
+    try{const result=await invoke<{path:string;bytes:number;verified:boolean}|null>('font_library_action',{operation:{type:'export',family,format,postscript_name:postscriptName,components:components&&canComponents,autohint:auto&&canAuto,woff2:{outline,quality}}});if(result?.verified)setReport(result);else if(result)dialog.current?.close();}
     catch(e){const message=String(e);const key=libraryError(message);setError(message==='woff2_invalid'?w.invalid:message==='woff2_options_invalid'?w.options:key?t[key]:(message.startsWith('autohint_')||message.startsWith('cff_hint_'))?hintingError(message,state.workspace.locale):`${t.failure}: ${message}`);}
     finally{pending.current=false;setBusy(false);}
   };
@@ -40,6 +42,7 @@ export function FontExport({state,onOpenChange,buttonRef}:{state:Snapshot;button
         <header><strong id="font-export-title">{t.exportFont}</strong><span className="panel-help" tabIndex={0} role="img" aria-label={t.exportHelp} title={t.exportHelp}><Icon name="info"/></span><IconButton icon="close" label={messages[state.workspace.locale].cancel} disabled={busy} onClick={()=>dialog.current?.close()}/></header>
         <input aria-label={t.family} value={family} disabled={busy||!!state.source_font} maxLength={256} onChange={e=>{setFamily(e.target.value);setReport(null);}} autoFocus/>
         <select aria-label={t.outputFormat} value={format} disabled={busy} onChange={e=>{setFormat(e.target.value);setReport(null);}}>{fontOutputFormats.filter(([v])=>!state.source_font||v===state.source_font.extension||v==='woff2').map(([value,label])=><option key={value} value={value}>{value==='woff2'?w.label:value==='otf'&&state.source_font?'OpenType (.otf)':label}</option>)}</select>
+        {format!=='cmap'&&<PostScriptFilename locale={state.workspace.locale} checked={postscriptName} onChange={setPostscriptName} disabled={busy}/>}
         {format==='woff2'&&<div className="woff2-options">
           {!state.source_font&&<label>{w.outline}<select aria-label={w.outline} disabled={busy} value={outline} onChange={e=>{setOutline(e.target.value);setReport(null);}}><option value="true_type">TrueType</option><option value="cff">CFF</option></select></label>}
           <label>{w.compression}<select aria-label={w.compression} disabled={busy} value={quality} onChange={e=>{setQuality(Number(e.target.value));setReport(null);}}>{([[1,w.fast],[5,w.balanced],[9,w.small],[11,w.maximum]] as const).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>

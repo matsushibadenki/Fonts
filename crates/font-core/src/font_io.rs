@@ -8,7 +8,13 @@ pub const MAX_FONT_BYTES: u64 = 256 * 1024 * 1024;
 
 pub fn read(path: &std::path::Path) -> Result<Vec<u8>> {
     use std::io::Read;
-    let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let f = std::fs::File::open(path).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::NotFound {
+            "font_source_missing".to_owned()
+        } else {
+            error.to_string()
+        }
+    })?;
     if !f.metadata().map_err(|e| e.to_string())?.is_file() {
         return Err("font_invalid".into());
     }
@@ -123,6 +129,13 @@ fn import_face_mode(
             for contour in &mut builder.contours {
                 contour.closed = true;
             }
+        }
+        // A CFF moveto can introduce an empty subpath with no drawable edge.
+        // Keep real contours and omit these move-only subpaths during import.
+        if face.tables().cff.is_some() || face.tables().cff2.is_some() {
+            builder
+                .contours
+                .retain(|contour| !contour.segments.is_empty());
         }
         total += builder.points;
         if total > MAX_OUTLINE_SEGMENTS {

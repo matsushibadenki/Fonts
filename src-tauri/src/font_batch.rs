@@ -48,6 +48,7 @@ pub struct Status {
 }
 #[derive(Clone, Serialize)]
 pub struct Item {
+    pub id: u64,
     pub source: PathBuf,
     pub family: String,
     pub style: String,
@@ -154,7 +155,8 @@ pub async fn font_batch_start(
     window: WebviewWindow,
     ids: Vec<u64>,
     format: Format,
-) -> Result<(), String> {
+    postscript_name: Option<bool>,
+) -> Result<Vec<u64>, String> {
     crate::allowed(&window)?;
     let _guard = Guard::acquire()?;
     if ids.is_empty() || ids.len() > 256 {
@@ -183,7 +185,7 @@ pub async fn font_batch_start(
         .pick_folder()
         .await
     else {
-        return Ok(());
+        return Ok(Vec::new());
     };
     let parent = folder.path().to_path_buf();
     if crate::font_library::protected(&parent.join("batch-output"))? {
@@ -206,27 +208,41 @@ pub async fn font_batch_start(
     let handle = app.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let state = handle.state::<Batch>();
-        run(&state.0, entries, format, &dir, || {
-            let _ = handle.emit("font-batch-changed", ());
-        })?;
+        run(
+            &state.0,
+            entries,
+            format,
+            postscript_name.unwrap_or_default(),
+            &dir,
+            || {
+                let _ = handle.emit("font-batch-changed", ());
+            },
+        )?;
         Ok::<_, String>(())
     })
     .await
     .map_err(|e| e.to_string())
     .and_then(|r| r);
-    {
+    let missing = {
         let state = app.state::<Batch>();
         let mut r = state.0.lock().map_err(|_| "state_poisoned")?;
         r.status.running = false;
         r.status.current.clear();
-    }
+        r.status
+            .results
+            .iter()
+            .filter(|item| item.error.as_deref() == Some("font_source_missing"))
+            .map(|item| item.id)
+            .collect()
+    };
     let _ = app.emit("font-batch-changed", ());
-    result
+    result.map(|()| missing)
 }
 fn run(
     runtime: &Mutex<Runtime>,
     entries: Vec<Entry>,
     format: Format,
+    postscript_name: bool,
     dir: &Path,
     progress: impl Fn(),
 ) -> Result<(), String> {
@@ -249,15 +265,23 @@ fn run(
             }
         }
         let outcome = bytes.and_then(|bytes| {
+            let name = crate::font_output::named(
+                crate::font_output::filename(&entry.path, format.extension()),
+                format.extension(),
+                &bytes,
+                0,
+                postscript_name,
+            );
             write_unique(
                 dir,
-                &crate::font_output::stem(&entry.path),
+                &crate::font_output::stem(Path::new(&name)),
                 format.extension(),
                 &bytes,
             )
         });
         let item = match outcome {
             Ok(path) => Item {
+                id: entry.id,
                 source: entry.path,
                 family: entry.family,
                 style: entry.style,
@@ -266,6 +290,7 @@ fn run(
                 error: None,
             },
             Err(error) => Item {
+                id: entry.id,
                 source: entry.path,
                 family: entry.family,
                 style: entry.style,
@@ -398,6 +423,7 @@ mod tests {
             &runtime,
             vec![bad, good.clone(), good.clone()],
             Format::Otf,
+            false,
             &dir,
             || {},
         )
@@ -415,6 +441,7 @@ mod tests {
             &runtime,
             vec![good.clone(), good],
             Format::Otf,
+            false,
             &dir,
             || {
                 let mut r = runtime.lock().unwrap();

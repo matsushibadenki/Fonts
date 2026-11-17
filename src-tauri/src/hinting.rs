@@ -22,6 +22,7 @@ pub async fn font_hinting_export(
     window: WebviewWindow,
     id: u64,
     mode: hinting::Mode,
+    postscript_name: Option<bool>,
 ) -> Result<Option<Report>, String> {
     crate::allowed(&window)?;
     let _guard = crate::files::FileGuard::acquire()?;
@@ -40,9 +41,16 @@ pub async fn font_hinting_export(
     .await
     .map_err(|e| e.to_string())??;
     let ext = &info.extension;
+    let (filename, bytes) = crate::font_output::prepare_name(
+        crate::font_output::filename(&source, ext),
+        ext,
+        bytes,
+        postscript_name.unwrap_or_default(),
+    )
+    .await?;
     let dialog = rfd::AsyncFileDialog::new()
         .set_parent(&window)
-        .set_file_name(crate::font_output::filename(&source, ext));
+        .set_file_name(filename);
     #[cfg(not(target_os = "macos"))]
     let dialog = dialog.add_filter("OpenType", &[ext]);
     let Some(file) = dialog.save_file().await else {

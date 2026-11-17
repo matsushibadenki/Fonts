@@ -48,6 +48,7 @@ pub async fn variation_action(
     epoch: u64,
     revision: u64,
     format: Format,
+    postscript_name: Option<bool>,
 ) -> Result<Option<font_library::ExportReport>, String> {
     crate::allowed(&window)?;
     let _guard = crate::files::FileGuard::acquire()?;
@@ -144,6 +145,7 @@ pub async fn variation_action(
                 format,
                 Default::default(),
                 source,
+                postscript_name.unwrap_or_default(),
             )
             .await;
         }
