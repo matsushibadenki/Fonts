@@ -242,8 +242,14 @@ pub(super) fn expand_aliases(doc: &FontDocument) -> Result<FontDocument> {
     Ok(doc)
 }
 pub fn type1(doc: &FontDocument, pfb: bool) -> Result<Vec<u8>> {
+    type1_with_name(doc, pfb, &ps_name(&doc.family))
+}
+
+pub(crate) fn type1_with_name(doc: &FontDocument, pfb: bool, name: &str) -> Result<Vec<u8>> {
+    if ps_name(name) != name {
+        return Err("hinting_invalid".into());
+    }
     let doc = expand_aliases(doc)?;
-    let name = ps_name(&doc.family);
     let b = bounds(&doc);
     let matrix = 1. / f64::from(doc.units_per_em);
     let names = names(&doc);

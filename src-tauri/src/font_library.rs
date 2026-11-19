@@ -6,13 +6,18 @@ use crate::{
 };
 use font_core::font_formats::Format;
 use serde::{Deserialize, Serialize};
-use std::{path::PathBuf, sync::Mutex};
+use std::{
+    path::{Path, PathBuf},
+    sync::Mutex,
+};
 use tauri::{Manager, WebviewWindow};
 pub struct Library(pub Mutex<LibraryState>);
 #[derive(Default)]
 pub struct LibraryState {
     pub(crate) catalog: Catalog,
     next: u64,
+    #[cfg(target_os = "macos")]
+    last_project_export: Option<PathBuf>,
     pub(crate) color: Option<crate::color_fonts::Source>,
 }
 #[derive(Serialize)]
@@ -68,6 +73,7 @@ pub enum Operation {
         id: String,
         active: bool,
     },
+    RevealExport,
     Reveal {
         location: usize,
     },
@@ -186,6 +192,7 @@ pub struct ExportReport {
     path: PathBuf,
     bytes: usize,
     verified: bool,
+    reveal_in_finder: bool,
 }
 #[tauri::command]
 pub async fn font_library_action(
@@ -331,12 +338,22 @@ pub async fn font_library_action(
                 doc,
                 format,
                 woff2,
-                autohint,
-                components,
+                OutlineOptions {
+                    autohint,
+                    components,
+                },
                 None,
                 postscript_name,
             )
             .await?;
+            #[cfg(target_os = "macos")]
+            if let Some(saved) = &report {
+                app.state::<Library>()
+                    .0
+                    .lock()
+                    .map_err(|_| "state_poisoned")?
+                    .last_project_export = Some(saved.path.clone());
+            }
         }
         Operation::Convert {
             id,
@@ -439,6 +456,38 @@ pub async fn font_library_action(
             })
             .await
             .map_err(|e| e.to_string())??;
+        }
+        Operation::RevealExport => {
+            #[cfg(target_os = "macos")]
+            {
+                let path = app
+                    .state::<Library>()
+                    .0
+                    .lock()
+                    .map_err(|_| "state_poisoned")?
+                    .last_project_export
+                    .clone()
+                    .ok_or("font_output_missing")?;
+                tauri::async_runtime::spawn_blocking(move || {
+                    if !path.is_file() {
+                        return Err("font_output_missing".to_owned());
+                    }
+                    let status = std::process::Command::new("/usr/bin/open")
+                        .arg("-R")
+                        .arg(path)
+                        .status()
+                        .map_err(|error| error.to_string())?;
+                    if status.success() {
+                        Ok(())
+                    } else {
+                        Err("font_output_reveal_failed".into())
+                    }
+                })
+                .await
+                .map_err(|error| error.to_string())??;
+            }
+            #[cfg(not(target_os = "macos"))]
+            return Err("font_output_reveal_failed".into());
         }
         Operation::Reveal { location } => {
             let path = app
@@ -574,20 +623,27 @@ pub(crate) async fn save_source_font(
         doc,
         format,
         woff2,
-        false,
-        false,
+        OutlineOptions::default(),
         Some(source),
         postscript_name,
     )
     .await
 }
+#[derive(Default)]
+struct OutlineOptions {
+    autohint: bool,
+    components: bool,
+}
+
 async fn save_font_with_hinting(
     window: &WebviewWindow,
     doc: font_core::FontDocument,
     format: Format,
     woff2: font_core::font_formats::woff2::Options,
-    autohint: bool,
-    components: bool,
+    OutlineOptions {
+        autohint,
+        components,
+    }: OutlineOptions,
     source: Option<PathBuf>,
     postscript_name: bool,
 ) -> Result<Option<ExportReport>, String> {
@@ -738,28 +794,77 @@ async fn save_font_with_hinting(
             path: path.clone(),
             bytes: bytes.len(),
             verified: verify,
+            reveal_in_finder: cfg!(target_os = "macos") && source.is_none(),
         };
-        tauri::async_runtime::spawn_blocking(move || {
-            font_core::storage::write_bytes(&path, &bytes).map_err(|e| e.to_string())?;
-            if verify {
-                let saved = font_core::font_io::read(&path)?;
-                if saved != bytes {
-                    return Err(if format == Format::Woff2 {
-                        "woff2_invalid"
-                    } else {
-                        "variation_invalid_output"
-                    }
-                    .into());
-                }
-                if format == Format::Woff2 {
-                    font_core::font_formats::woff2::decode(&saved)?;
-                }
-            }
-            Ok::<_, String>(())
-        })
-        .await
-        .map_err(|e| e.to_string())??;
+        tauri::async_runtime::spawn_blocking(move || write_export(&path, &bytes, format, verify))
+            .await
+            .map_err(|e| e.to_string())??;
         return Ok(Some(report));
     }
     Ok(None)
+}
+
+fn write_export(path: &Path, bytes: &[u8], format: Format, verify: bool) -> Result<(), String> {
+    font_core::storage::write_bytes(path, bytes).map_err(|e| e.to_string())?;
+    if verify {
+        let saved = font_core::font_io::read(path)?;
+        if saved != bytes {
+            return Err(if format == Format::Woff2 {
+                "woff2_invalid"
+            } else {
+                "variation_invalid_output"
+            }
+            .into());
+        }
+        if format == Format::Woff2 {
+            font_core::font_formats::woff2::decode(&saved)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod export_tests {
+    use super::*;
+
+    #[test]
+    fn project_export_files_can_be_written_and_reopened() {
+        let mut document = font_core::FontDocument::new("Export Test", "A").unwrap();
+        document
+            .glyphs
+            .get_mut(&1)
+            .unwrap()
+            .contours
+            .push(font_core::Contour {
+                start: [10., 10.],
+                segments: vec![
+                    font_core::Segment::Line { end: [300., 650.] },
+                    font_core::Segment::Line { end: [600., 10.] },
+                ],
+                closed: true,
+                identity: Default::default(),
+                smooth: Default::default(),
+            });
+        let dir = std::env::temp_dir().join(document.document_uuid.to_string());
+        std::fs::create_dir(&dir).unwrap();
+        for format in [Format::Ttf, Format::Otf, Format::Woff2, Format::Pfb] {
+            let path = dir.join(format!("ExportTest.{}", format.extension()));
+            let bytes = font_core::font_formats::export(&document, format).unwrap();
+            write_export(&path, &bytes, format, format != Format::Pfb).unwrap();
+            let saved = std::fs::read(&path).unwrap();
+            assert_eq!(saved, bytes);
+            let font = if format == Format::Woff2 {
+                font_core::font_formats::woff2::decode(&saved).unwrap()
+            } else {
+                saved
+            };
+            let reopened = font_core::font_io::import(&font, 0)
+                .unwrap_or_else(|error| panic!("{}: {error}", format.label()));
+            assert!(reopened
+                .glyphs
+                .values()
+                .any(|g| g.codepoints.contains(&'A') && !g.contours.is_empty()));
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

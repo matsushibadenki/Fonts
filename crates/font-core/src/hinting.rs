@@ -126,7 +126,35 @@ fn parse(bytes: &[u8], index: u32) -> Result<Face<'_>> {
     }
     Face::parse(bytes, index).map_err(|_| "font_invalid".into())
 }
+fn type1_extension(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(&[0x80, 1]) {
+        Some("pfb")
+    } else if bytes.starts_with(b"%!PS-AdobeFont-1.") || bytes.starts_with(b"%!FontType1") {
+        Some("pfa")
+    } else {
+        None
+    }
+}
+
 pub fn info(bytes: &[u8], index: u32) -> Result<Info> {
+    if let Some(extension) = type1_extension(bytes) {
+        if bytes.len() as u64 > MAX_FONT_BYTES {
+            return Err("font_too_large".into());
+        }
+        let font = crate::font_formats::legacy_info(bytes, index)?;
+        if font.cid || !font.outline {
+            return Err("hinting_unsupported".into());
+        }
+        return Ok(Info {
+            family: font.family,
+            extension: extension.into(),
+            true_type: false,
+            can_autohint: false,
+            instructed_glyphs: 0,
+            instruction_bytes: 0,
+            tables: vec![],
+        });
+    }
     if bytes.starts_with(&[1, 0]) {
         if bytes.len() as u64 > MAX_FONT_BYTES {
             return Err("font_too_large".into());
@@ -182,6 +210,29 @@ pub fn info(bytes: &[u8], index: u32) -> Result<Info> {
 }
 pub fn export(bytes: &[u8], index: u32, remove: bool) -> Result<Vec<u8>> {
     let metadata = info(bytes, index)?;
+    if let Some(extension) = type1_extension(bytes) {
+        if !remove {
+            return Ok(bytes.to_vec());
+        }
+        let original = crate::font_formats::legacy_import(bytes, index)?;
+        let mut document = original.clone();
+        if let Some(family) = document.family.strip_suffix(" Edited") {
+            document.family = family.to_owned();
+        }
+        let name =
+            crate::font_names::embedded_postscript_name(bytes, index).ok_or("hinting_invalid")?;
+        let output = crate::font_formats::type1_with_name(&document, extension == "pfb", &name)?;
+        let actual = crate::font_formats::legacy_import(&output, 0)?;
+        if !original.same_font_data(&actual)
+            || crate::font_names::embedded_postscript_name(&output, 0).as_deref() != Some(&name)
+            || crate::font_formats::type1_encoding(bytes, index)?
+                != crate::font_formats::type1_encoding(&output, 0)?
+        {
+            return Err("hinting_invalid".into());
+        }
+        return Ok(output);
+    }
+
     if bytes.starts_with(&[1, 0]) {
         if !remove {
             return Ok(bytes.to_vec());

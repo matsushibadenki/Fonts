@@ -1,3 +1,5 @@
+import {collectGlyphIssues,filterGlyphIssues,preflightLabels,preflightPageSize,type PreflightPosition,type PreflightRequest} from './preflight';
+import {invoke} from '@tauri-apps/api/core';
 import {FinishPage,SpacingPage,workflowLabels} from './WorkflowPages';
 import {pathError} from './path-i18n';
 import {FontImport,fontImportError} from './FontImport';
@@ -14,7 +16,7 @@ import {FontExport} from './FontExport';
 import {FontLibrary} from './FontLibrary';
 import {libraryMessages} from './library-i18n';
 import {glyphLabel,unicodeCode} from './unicode';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {isTauri} from '@tauri-apps/api/core';
 import {useWorkspace} from './bridge';
@@ -32,6 +34,8 @@ function DropZone({dock,t,onDrop}:{dock:Dock;t:(k:Key)=>string;onDrop:(p:PanelId
 export default function App(){
   const {state,error,setError,edit,layout,run,refresh}=useWorkspace();
   const [stage,setStage]=useState<'space'|'export'|null>(null);
+  const [preflightRequest,setPreflightRequest]=useState<(PreflightRequest & {epoch:number})|null>(null);
+  const [issueEdit,setIssueEdit]=useState<(PreflightPosition & {epoch:number;glyph:number})|null>(null);
   const [navigating,setNavigating]=useState(false);
   const exportButton=useRef<HTMLButtonElement>(null);
   const propertiesButton=useRef<HTMLButtonElement>(null);
@@ -53,6 +57,22 @@ export default function App(){
   },[state,edit,run]);
   const move=async(p:PanelId,d:Dock)=>{await layout({type:'dock',panel:p,dock:d});setDrag(null);};
   const actLayout=async(a:Layout)=>{await layout(a);setDrag(null);};
+  const editingIssue=issueEdit?.epoch===state?.epoch&&issueEdit?.glyph===state?.glyph?issueEdit:null;
+  const issueGlyphs=state?.glyphs;
+  const issueFilter=editingIssue?.filter;
+  const issueProgress=useMemo(()=>{
+    if(!issueGlyphs||!issueFilter||!editingIssue)return null;
+    const rows=filterGlyphIssues(collectGlyphIssues(issueGlyphs)[issueFilter],editingIssue.query);
+    const firstAtOrAfter=rows.findIndex(glyph=>glyph.id>=editingIssue.glyph);
+    const index=firstAtOrAfter<0?rows.length:firstAtOrAfter;
+    const pending=rows[index]?.id===editingIssue.glyph;
+    const target=(index:number)=>rows[index]
+      ?{id:rows[index].id,filter:issueFilter,query:editingIssue.query,index,page:Math.floor(index/preflightPageSize)}
+      :null;
+    return {remaining:rows.length,pending,previous:target(index-1),next:target(index+Number(pending))};
+  },[issueGlyphs,issueFilter,editingIssue]);
+  const nextIssue=issueProgress?.next;
+  const previousIssue=issueProgress?.previous;
   if(!state)return <div className="startup"><span className="brand-mark">F</span><p>{error==='native_required'?t('startup'):error||t('loading')}</p>{error!=='native_required'&&<button onClick={()=>void refresh()}>{t('retry')}</button>}</div>;
   const page=stage==='space'&&(state.source_font||state.components.editing)?null:stage;
   const active=page??(state.proof.active?'test':'draw');
@@ -63,6 +83,58 @@ export default function App(){
     try{await proofCommand(state,k==='test'?{type:'prepare',settings:state.proof.settings}:{type:'close'});setStage(null);setError('');}
     catch(e){setError(proofError(state,String(e)));}
     finally{setNavigating(false);}
+  };
+  const goToChecklist=(position:PreflightPosition)=>{
+    setIssueEdit(null);
+    setPreflightRequest(previous=>({...position,epoch:state.epoch,sequence:(previous?.sequence??0)+1}));
+    setStage('export');
+    setError('');
+  };
+  const navigationLocked=navigating||!!state.components.editing||state.pen_points>0||state.image_editing||!!state.snippets.placement;
+  const canCloseContour=(index:number)=>{
+    const contour=state.contours[index];
+    return contour&&!contour.closed&&!contour.linked&&contour.segments.length>0;
+  };
+  const selectedContour=state.selection?.contour??-1;
+  const openContour=editingIssue?.filter==='open'
+    ?(canCloseContour(selectedContour)?selectedContour:state.contours.findIndex((_,index)=>canCloseContour(index)))
+    :-1;
+  const closeIssueContour=async()=>{
+    if(navigationLocked||openContour<0)return;
+    setNavigating(true);
+    try{
+      await invoke('edit',{epoch:state.epoch,action:{type:'path_operation',id:state.glyph,
+        contour:openContour,segment:0,operation:'toggle_closed',revision:state.revision}});
+      setError('');
+    }catch(error){
+      setError(String(error));
+    }finally{
+      await refresh();
+      setNavigating(false);
+    }
+  };
+  const openIssueGlyph=async(id:number|null,position:PreflightPosition,markReviewed=false)=>{
+    if(navigationLocked)return;
+    setNavigating(true);
+    try {
+      if(state.proof.active)await proofCommand(state,{type:'close'});
+      if(markReviewed){
+        await invoke('edit',{epoch:state.epoch,action:{type:'review',id:state.glyph,revision:state.revision}});
+      }
+      if(id===null){
+        goToChecklist(position);
+        return;
+      }
+      await invoke('edit',{epoch:state.epoch,action:{type:'select_glyph',id}});
+      setIssueEdit({...position,epoch:state.epoch,glyph:id});
+      setStage(null);
+      setError('');
+    } catch(error) {
+      setError(String(error));
+    } finally {
+      await refresh();
+      setNavigating(false);
+    }
   };
   if(label==='font-library')return <FontLibrary state={state}/>;
   return <div className={`app ${floating?'floating-app':''}`} onPointerUp={e=>{
@@ -87,7 +159,7 @@ export default function App(){
           <FontImport state={state} onError={setError} onOpenChange={setOverlayOpen}/>
           <span className="action-divider" aria-hidden="true"/>
           <IconButton icon="save" label={t('save')} onClick={()=>void run('save_project')}/>
-          <FontExport buttonRef={exportButton} state={state} onOpenChange={setOverlayOpen}/>
+          <FontExport onInspect={filter=>goToChecklist({filter,page:0,query:''})} buttonRef={exportButton} state={state} onOpenChange={setOverlayOpen}/>
           <Recovery locale={state.workspace.locale} onOpenChange={setOverlayOpen}/>
           <span className="action-divider" aria-hidden="true"/>
           <IconButton icon="library" label={libraryMessages[state.workspace.locale].library} onClick={()=>void run('open_font_library')}/>
@@ -99,12 +171,31 @@ export default function App(){
       <DocumentTabs state={state} onError={setError} onNew={()=>void run('new_project')}/>
       <main className={`workspace workflow-workspace ${page==='space'?'workflow-space-layout':''}`}>
         {!page&&<DockArea dock="left" state={state} t={t} edit={edit} layout={actLayout} onDrag={setDrag} onDrop={move} dragging={dragging}/>}
-        <div className={`center-column ${page==='export'?'workflow-hidden':''}`} inert={page==='export'}><Canvas state={state} t={t} edit={edit} dragging={!!dragging||overlayOpen||page==='export'} onError={setError}/>
+        <div className={`center-column ${page==='export'?'workflow-hidden':''}`} inert={page==='export'}>{!page&&!state.proof.active&&editingIssue&&<div className="issue-edit-bar">
+          <button type="button" disabled={navigationLocked} onClick={()=>goToChecklist(editingIssue)}>‹ {preflightLabels[state.workspace.locale].back}</button>
+          <button type="button" disabled={navigationLocked||!previousIssue} onClick={()=>{if(previousIssue)void openIssueGlyph(previousIssue.id,previousIssue);}}>‹ {preflightLabels[state.workspace.locale].previousIssue}</button>
+          <button type="button" disabled={navigationLocked||!nextIssue} onClick={()=>{if(nextIssue)void openIssueGlyph(nextIssue.id,{filter:nextIssue.filter,page:nextIssue.page,query:nextIssue.query});}}>{preflightLabels[state.workspace.locale].advance} ›</button>
+          {openContour>=0&&<button type="button" disabled={navigationLocked} onClick={()=>void closeIssueContour()}>
+            <Icon name="closePath"/>{preflightLabels[state.workspace.locale].closeContour} #{openContour+1}
+          </button>}
+          {editingIssue.filter==='review'&&!state.reviewed&&<button type="button" disabled={navigationLocked} onClick={()=>{
+            const page=nextIssue?Math.floor(Math.max(0,nextIssue.index-1)/preflightPageSize):editingIssue.page;
+            void openIssueGlyph(nextIssue?.id??null,{filter:'review',page,query:editingIssue.query},true);
+          }}><Icon name="check"/>{preflightLabels[state.workspace.locale][nextIssue?'reviewNext':'reviewBack']}</button>}
+          {issueProgress?.remaining===0&&<button type="button" className="issue-export-button"
+            disabled={navigationLocked||overlayOpen} onClick={()=>exportButton.current?.click()}>
+            <Icon name="download"/>{preflightLabels[state.workspace.locale].exportSettings}
+          </button>}
+          {issueProgress&&<small role="status">
+            {preflightLabels[state.workspace.locale][editingIssue.filter]} · {preflightLabels[state.workspace.locale].remaining(issueProgress.remaining)}
+            {!issueProgress.pending&&` · ${preflightLabels[state.workspace.locale].resolved}`}
+          </small>}
+        </div>}<Canvas spacing={page==='space'} state={state} t={t} edit={edit} dragging={!!dragging||overlayOpen||page==='export'} onError={setError}/>
           {!page&&<DockArea dock="bottom" state={state} t={t} edit={edit} layout={actLayout} onDrag={setDrag} onDrop={move} dragging={dragging}/>}
         </div>
         {!page&&<DockArea dock="right" state={state} t={t} edit={edit} layout={actLayout} onDrag={setDrag} onDrop={move} dragging={dragging}/>}
         {page==='space'&&<SpacingPage key={state.epoch} state={state} edit={edit} onError={setError}/>}
-        {page==='export'&&<FinishPage state={state} onProperties={()=>propertiesButton.current?.click()} onExport={()=>exportButton.current?.click()}/>}
+        {page==='export'&&<FinishPage preflightRequest={preflightRequest?.epoch===state.epoch?preflightRequest:null} key={state.epoch} state={state} onGlyph={(id,position)=>void openIssueGlyph(id,position)} navigationLocked={navigationLocked} onProperties={()=>propertiesButton.current?.click()} onExport={()=>exportButton.current?.click()}/>}
         {!!dragging&&<div className="drop-overlay">{(['left','right','bottom'] as const).map(d=><DropZone dock={d} key={d} t={t} onDrop={(p,d)=>void move(p,d)}/>)}</div>}
       </main>
       <footer className="statusbar"><span>{state.codepoints.length?glyphLabel(state.character):state.name} · {state.codepoints.map(unicodeCode).join(', ')}</span><span>{t('baseline')} 0 <b>·</b> {t('ascender')} {state.ascender} <b>·</b> {t('descender')} {state.descender}</span><span>{state.contours.length} {t('contours')} <b>·</b> {t(state.reviewed?'reviewed':'draft')}</span></footer>

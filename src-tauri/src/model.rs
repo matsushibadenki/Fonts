@@ -30,6 +30,7 @@ pub struct Model {
     pub marquee: Option<crate::node_marquee::Marquee>,
     pub boolean_b: (u64, GlyphId, u64, std::collections::BTreeSet<usize>),
     pub drag: Option<Drag>,
+    pub spacing_drag: Option<crate::spacing_drag::Drag>,
     pub pen: Vec<Point>,
     pub pen_edit: crate::pen::Draft,
     pub selected_controls: font_core::point_transform::Selection,
@@ -59,6 +60,7 @@ pub struct GlyphSummary {
     cid: Option<u32>,
     reviewed: bool,
     has_outline: bool,
+    has_open_contour: bool,
 }
 #[derive(Serialize)]
 pub struct ContourSummary {
@@ -121,6 +123,7 @@ pub struct Snapshot {
     name: String,
     cid: Option<u32>,
     advance: f64,
+    spacing_bounds: Option<[Point; 2]>,
     ascender: f64,
     descender: f64,
     upm: u16,
@@ -238,6 +241,13 @@ pub enum Action {
         id: GlyphId,
         revision: u64,
     },
+    AdjustSpacing {
+        id: GlyphId,
+        revision: u64,
+        left: f64,
+        right: f64,
+        height: f64,
+    },
     Advance {
         value: f64,
         revision: u64,
@@ -348,6 +358,7 @@ impl Model {
             marquee: None,
             boolean_b: Default::default(),
             drag: None,
+            spacing_drag: None,
             pen: vec![],
             pen_edit: Default::default(),
             selected: None,
@@ -426,6 +437,9 @@ impl Model {
             .collect()
     }
     pub fn visible_glyph(&self) -> Glyph {
+        if let Some(drag) = &self.spacing_drag {
+            return drag.draft.clone();
+        }
         if let Some(draft) = &self.images.trace {
             return draft.glyph.clone();
         }
@@ -539,6 +553,7 @@ impl Model {
                     }
                 }),
             advance: g.advance,
+            spacing_bounds: font_core::glyph_spacing::bounds(&g.contours),
             ascender: self
                 .component_edit
                 .as_ref()
@@ -614,6 +629,7 @@ impl Model {
                         .unwrap_or_default(),
                     reviewed: g.status == GlyphStatus::Reviewed,
                     has_outline: !g.contours.is_empty(),
+                    has_open_contour: g.contours.iter().any(|contour| !contour.closed),
                 })
                 .collect(),
             tool: self.tool,
@@ -627,6 +643,14 @@ impl Model {
         }
     }
     pub fn action(&mut self, a: Action) -> Result<(), String> {
+        if self.spacing_drag.is_some() {
+            if matches!(&a, Action::Cancel) {
+                self.spacing_drag = None;
+            } else {
+                return Err("edit_in_progress".into());
+            }
+        }
+
         if self.editor.document().source_font.is_some()
             && matches!(&a, Action::Tool { .. })
             && !(self.master_edit.is_some()
@@ -1051,6 +1075,28 @@ impl Model {
                 self.editor
                     .replace_glyph(revision, g)
                     .map_err(|e| e.to_string())?;
+            }
+            Action::AdjustSpacing {
+                id,
+                revision,
+                left,
+                right,
+                height,
+            } => {
+                if self.editor.document().source_font.is_some()
+                    || self.editing_id().is_some()
+                    || self.proof.active
+                    || self.has_draft()
+                    || id != self.glyph
+                {
+                    return Err("edit_in_progress".into());
+                }
+                let mut glyph = self.editing_glyph().clone();
+                font_core::glyph_spacing::adjust(&mut glyph, left, right, height)
+                    .map_err(|error| error.to_string())?;
+                if &glyph != self.editing_glyph() {
+                    self.commit_geometry(revision, glyph)?;
+                }
             }
             Action::Advance {
                 value,
@@ -1896,6 +1942,62 @@ mod tests {
         drop(store);
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[test]
+    fn spacing_uses_curve_extrema_and_survives_history_and_recovery() {
+        let mut model = Model::new(Workspace::default());
+        let id = model.glyph;
+        let mut glyph = model.editing_glyph().clone();
+        glyph.contours = vec![Contour {
+            start: [0., 0.],
+            segments: vec![Segment::Quadratic {
+                control: [50., 200.],
+                end: [100., 0.],
+            }],
+            closed: true,
+            identity: Default::default(),
+            smooth: Default::default(),
+        }];
+        model.editor.replace_glyph(0, glyph).unwrap();
+        let before = model.editor.document().clone();
+        model
+            .action(Action::AdjustSpacing {
+                id,
+                revision: 1,
+                left: 20.,
+                right: 30.,
+                height: 150.,
+            })
+            .unwrap();
+        let after = model.editor.document().clone();
+        assert_eq!(
+            font_core::glyph_spacing::bounds(&after.glyphs[&id].contours),
+            Some([[20., 0.], [120., 150.]])
+        );
+        assert_eq!(after.glyphs[&id].advance, 150.);
+        assert_eq!(
+            before.glyphs[&id].contours[0].identity,
+            after.glyphs[&id].contours[0].identity
+        );
+        model.action(Action::Undo { revision: 2 }).unwrap();
+        assert_eq!(model.editor.document(), &before);
+        model.action(Action::Redo { revision: 3 }).unwrap();
+        assert_eq!(model.editor.document(), &after);
+        let root = std::env::temp_dir().join(format!(
+            "fonts-spacing-{}",
+            font_core::identity::Uuid::new_v4()
+        ));
+        let store = crate::recovery_store::Store::new(root.clone()).unwrap();
+        store.checkpoint(&after, model.epoch, 4, None).unwrap();
+        drop(store);
+        let store = crate::recovery_store::Store::new(root.clone()).unwrap();
+        let (candidates, _) = store.candidates().unwrap();
+        let (restored, _lease) = store.candidate(&candidates[0].id).unwrap();
+        assert_eq!(restored, after);
+        drop(_lease);
+        drop(store);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn curve_handle_drag_is_one_transaction_cancel_and_undo_are_lossless() {
         let mut m = Model::new(Workspace::default());

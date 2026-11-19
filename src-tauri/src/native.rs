@@ -37,6 +37,7 @@ struct Canvas {
     instance: wgpu::Instance,
     view: Retained<FontCanvasView>,
     size: [u32; 2],
+    spacing: bool,
 }
 impl Drop for Canvas {
     fn drop(&mut self) {
@@ -129,10 +130,12 @@ pub fn sync(
                 instance,
                 view,
                 size,
+                spacing: request.spacing,
             });
         }
         let c = slot.as_mut().unwrap();
         c.size = size;
+        c.spacing = request.spacing;
         c.view.setFrame(frame);
         c.view.setHidden(false);
         draw(c, model)?;
@@ -206,13 +209,17 @@ fn draw_frame(c: &mut Canvas, model: &Model) -> Result<(), String> {
     c.renderer.draw(
         c.size,
         &model.visible_glyph(),
-        model.viewport(),
+        model
+            .spacing_drag
+            .as_ref()
+            .map_or_else(|| model.viewport(), |drag| drag.viewport),
         font_renderer::DrawOptions {
             nodes: model.nodes,
             fill: model.fill,
         },
         font_renderer::EditorOverlay {
             marquee: model.marquee_bounds(),
+            spacing: c.spacing && (model.spacing_available() || model.spacing_drag.is_some()),
             controls: &model.selected_controls,
             nodes: &model.selected_nodes,
             node: model.selected,

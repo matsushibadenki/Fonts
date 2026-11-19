@@ -40,7 +40,8 @@ pub enum Action {
 }
 impl Model {
     pub fn has_draft(&self) -> bool {
-        self.images.trace.is_some()
+        self.spacing_drag.is_some()
+            || self.images.trace.is_some()
             || self.marquee.is_some()
             || self.drag.is_some()
             || self.images.drag.is_some()

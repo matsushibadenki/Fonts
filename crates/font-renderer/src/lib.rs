@@ -272,6 +272,37 @@ fn editor_mesh(
     overlay: EditorOverlay<'_>,
 ) -> Result<Mesh, String> {
     let mut m = mesh(&glyph.contours, v, options.nodes, options.fill)?;
+    if overlay.spacing {
+        if let Some([min, max]) = font_core::glyph_spacing::bounds(&glyph.contours) {
+            let a = v.screen([min[0], max[1]]);
+            let b = v.screen([max[0], min[1]]);
+            let color = [0.16, 0.52, 0.66, 0.85];
+            for (from, to) in [
+                (a, [b[0], a[1]]),
+                ([b[0], a[1]], b),
+                (b, [a[0], b[1]]),
+                ([a[0], b[1]], a),
+            ] {
+                line(&mut m.decoration, v, from, to, 1., color);
+            }
+            if max[1] > min[1] {
+                let advance = v.screen([glyph.advance, 0.])[0];
+                line(
+                    &mut m.decoration,
+                    v,
+                    [advance, a[1]],
+                    [advance, b[1]],
+                    1.,
+                    color,
+                );
+                for point in font_core::glyph_spacing::handles([min, max], glyph.advance) {
+                    let [x, y] = v.screen(point);
+                    line(&mut m.decoration, v, [x - 4., y], [x + 4., y], 8., color);
+                }
+            }
+        }
+    }
+
     if options.nodes {
         for (ci, point) in overlay
             .nodes

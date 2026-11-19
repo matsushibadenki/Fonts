@@ -68,6 +68,7 @@ fn curved_boolean_result_renders_fill_hole_and_editable_handles() {
             fill: true,
         },
         EditorOverlay {
+            spacing: false,
             controls: &Default::default(),
             nodes: &Default::default(),
             node: None,

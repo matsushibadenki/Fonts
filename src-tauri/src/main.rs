@@ -33,6 +33,7 @@ mod recovery_store;
 mod reference_images;
 mod snippets;
 mod source_font;
+mod spacing_drag;
 mod specimen;
 #[cfg(test)]
 mod stable_refs;
@@ -53,6 +54,8 @@ pub struct CanvasRequest {
     width: f64,
     height: f64,
     visible: bool,
+    #[serde(default)]
+    spacing: bool,
 }
 fn workspace_file(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
     app.path()
@@ -143,6 +146,8 @@ async fn edit(window: WebviewWindow, action: Action, epoch: u64) -> Result<u64, 
 #[derive(Deserialize)]
 struct PointerRequest {
     phase: String,
+    #[serde(default)]
+    spacing: bool,
     revision: u64,
     glyph: u32,
     shift: bool,
@@ -162,6 +167,7 @@ async fn pointer(window: WebviewWindow, request: PointerRequest) -> Result<(), S
     let phase = tauri::async_runtime::spawn_blocking(move || {
         let PointerRequest {
             phase,
+            spacing,
             revision,
             glyph,
             shift,
@@ -177,7 +183,13 @@ async fn pointer(window: WebviewWindow, request: PointerRequest) -> Result<(), S
             if m.epoch != epoch {
                 return Err("Conflict".into());
             }
-            if m.snippets.draft.is_some() && !m.proof.active {
+            if spacing {
+                if m.glyph != glyph || m.editor.revision() != revision {
+                    m.spacing_drag = None;
+                    return Err("Conflict".into());
+                }
+                m.spacing_pointer(&phase, [x, y], &token)?;
+            } else if m.snippets.draft.is_some() && !m.proof.active {
                 if m.glyph != glyph || m.editor.revision() != revision {
                     return Err("Conflict".into());
                 }

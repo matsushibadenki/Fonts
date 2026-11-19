@@ -52,6 +52,7 @@ fn images_render_orientation_alpha_rotation_order_and_outline_with_texture_reuse
             &mut m,
             v,
             &EditorOverlay {
+                spacing: false,
                 marquee: None,
                 controls: &Default::default(),
                 nodes: &Default::default(),

@@ -336,6 +336,29 @@ fn fd_offset(data: &[u8]) -> Result<Option<usize>> {
     }
     Ok(None)
 }
+/// Read the name embedded in an exported font, including legacy PostScript formats.
+pub fn embedded_postscript_name(bytes: &[u8], index: u32) -> Option<String> {
+    if bytes.starts_with(b"wOF2") {
+        let sfnt = crate::font_formats::woff2::decode(bytes).ok()?;
+        return embedded_postscript_name(&sfnt, index);
+    }
+    if let Ok(face) = Face::parse(bytes, index) {
+        return face
+            .names()
+            .into_iter()
+            .filter(|n| n.name_id == 6)
+            .find_map(|n| n.to_string());
+    }
+    if !crate::font_formats::supported_signature(bytes) {
+        return None;
+    }
+    let library = freetype::Library::init().ok()?;
+    library
+        .new_memory_face(bytes.to_vec(), index as isize)
+        .ok()?
+        .postscript_name()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -390,27 +413,4 @@ mod tests {
             assert!(repair(&vec![0; n]).is_err())
         }
     }
-}
-
-/// Read the name embedded in an exported font, including legacy PostScript formats.
-pub fn embedded_postscript_name(bytes: &[u8], index: u32) -> Option<String> {
-    if bytes.starts_with(b"wOF2") {
-        let sfnt = crate::font_formats::woff2::decode(bytes).ok()?;
-        return embedded_postscript_name(&sfnt, index);
-    }
-    if let Ok(face) = Face::parse(bytes, index) {
-        return face
-            .names()
-            .into_iter()
-            .filter(|n| n.name_id == 6)
-            .find_map(|n| n.to_string());
-    }
-    if !crate::font_formats::supported_signature(bytes) {
-        return None;
-    }
-    let library = freetype::Library::init().ok()?;
-    library
-        .new_memory_face(bytes.to_vec(), index as isize)
-        .ok()?
-        .postscript_name()
 }

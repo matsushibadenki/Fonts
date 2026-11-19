@@ -55,8 +55,8 @@
 .app-actions>.action-divider{width:1px;height:18px;flex-shrink:0;background:var(--border);margin:0 5px}
 
 /* Native GPU thumbnail resources; Unicode/CID labels remain selectable WebView controls. */
-.glyph .glyph-thumbnail{width:34px;height:34px;display:block;object-fit:contain;flex-shrink:0;mix-blend-mode:multiply}
-.glyph .empty-outline,.glyph .preview-unavailable{display:grid;place-items:center;font:22px ui-monospace,monospace;color:var(--muted);opacity:.6}
+.glyph .glyph-thumbnail,.workflow-preflight .glyph-thumbnail{width:34px;height:34px;display:block;object-fit:contain;flex-shrink:0;mix-blend-mode:multiply}
+.glyph .empty-outline,.glyph .preview-unavailable,.workflow-preflight .empty-outline,.workflow-preflight .preview-unavailable{display:grid;place-items:center;font:22px ui-monospace,monospace;color:var(--muted);opacity:.6}
 .glyph .preview-unavailable{mix-blend-mode:normal;color:var(--accent)}
 
 /* Selected library fonts: original copy and format conversion share one action strip. */
@@ -213,4 +213,38 @@ fieldset.metrics-form{min-width:0;margin:0;border:0}fieldset.metrics-form:disabl
 .family{min-width:0}
 @media(max-width:900px){.workflow button{padding-inline:6px}}
 .postscript-filename{display:inline-flex;align-items:center;gap:6px;font-size:12px;min-width:0}
-.postscript-filename input{flex:none;margin:0}
+.postscript-filename input[type=checkbox]{flex:none;width:auto;margin:0}
+
+.drawing-toolbar{column-gap:8px;row-gap:4px;padding-block:5px}
+.drawing-tool-group{display:flex;align-items:center;gap:2px;flex:none}
+.drawing-tool-group + .drawing-tool-group{border-inline-start:1px solid var(--border);padding-inline-start:7px}
+.drawing-view-group{margin-inline-start:auto}
+.native-canvas.canvas-pan-ready{cursor:grab}
+.native-canvas.canvas-panning{cursor:grabbing}
+
+.workflow-preflight{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:5px}
+.workflow-preflight h3{font-size:13px;margin:0 0 8px}
+.workflow-preflight p{font-size:12px;margin:8px 0 0}
+.preflight-filters{display:flex;flex-wrap:wrap;gap:6px}
+.preflight-filters button{padding:4px 8px}
+.preflight-filters button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.workflow-preflight ul{padding:0;margin:8px 0 0;list-style:none;max-height:250px;overflow:auto}
+.workflow-preflight li button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:5px 8px;border:0;border-bottom:1px solid var(--border);text-align:start}
+.workflow-preflight li button span{overflow-wrap:anywhere}
+.workflow-preflight li svg{flex:none}
+.glyph-spacing-form fieldset{border:0;border-top:1px solid var(--border);padding:8px 0 0;margin:0;width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.glyph-spacing-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+
+.export-preflight{display:grid;gap:6px;padding:8px;border:1px solid var(--border);border-radius:5px}
+.export-preflight strong{display:flex;align-items:center;gap:6px;font-size:12px}
+
+.issue-edit-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid var(--border);background:var(--chrome)}
+.issue-edit-bar button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:12px}
+.issue-edit-bar small{color:var(--muted)}
+
+.preflight-search{margin:8px 0 0}
+
+.preflight-glyph-label{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.preflight-glyph-label small{color:var(--muted)}
+
+.issue-edit-bar .issue-export-button{border-color:var(--accent);color:var(--accent)}

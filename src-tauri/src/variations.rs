@@ -39,6 +39,13 @@ pub enum Action {
     Import,
     Export,
 }
+#[derive(Deserialize)]
+pub struct OutputOptions {
+    format: Format,
+    #[serde(default)]
+    postscript_name: bool,
+}
+
 #[tauri::command]
 pub async fn variation_action(
     window: WebviewWindow,
@@ -47,9 +54,12 @@ pub async fn variation_action(
     text: String,
     epoch: u64,
     revision: u64,
-    format: Format,
-    postscript_name: Option<bool>,
+    output: OutputOptions,
 ) -> Result<Option<font_library::ExportReport>, String> {
+    let OutputOptions {
+        format,
+        postscript_name,
+    } = output;
     crate::allowed(&window)?;
     let _guard = crate::files::FileGuard::acquire()?;
     let app = window.app_handle().clone();
@@ -145,7 +155,7 @@ pub async fn variation_action(
                 format,
                 Default::default(),
                 source,
-                postscript_name.unwrap_or_default(),
+                postscript_name,
             )
             .await;
         }

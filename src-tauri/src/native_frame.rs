@@ -47,6 +47,7 @@ mod tests {
             width: 300.,
             height: 200.,
             visible: true,
+            spacing: false,
         };
         let flipped = native_frame(bounds, safe, true, &request).unwrap();
         assert_eq!(flipped.origin, NSPoint::new(115., 90.));

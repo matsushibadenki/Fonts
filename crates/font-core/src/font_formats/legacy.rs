@@ -354,3 +354,22 @@ pub fn legacy_import(bytes: &[u8], index: u32) -> Result<FontDocument> {
     doc.validate().map_err(|e| e.to_string())?;
     Ok(doc)
 }
+
+pub(crate) fn type1_encoding(bytes: &[u8], index: u32) -> Result<Vec<(usize, u32)>> {
+    let library = freetype::Library::init().map_err(|_| "font_engine_unavailable")?;
+    let face = library
+        .new_memory_face(bytes.to_vec(), index as isize)
+        .map_err(|_| "font_invalid")?;
+    for encoding in [
+        ffi::FT_ENCODING_ADOBE_STANDARD,
+        ffi::FT_ENCODING_ADOBE_EXPERT,
+        ffi::FT_ENCODING_ADOBE_CUSTOM,
+        ffi::FT_ENCODING_ADOBE_LATIN_1,
+    ] {
+        // SAFETY: The face is live and the encoding is a FreeType constant.
+        if unsafe { ffi::FT_Select_Charmap(face.raw() as *const _ as _, encoding) } == 0 {
+            return Ok(face.chars().map(|(code, id)| (code, id.get())).collect());
+        }
+    }
+    Err("hinting_invalid".into())
+}

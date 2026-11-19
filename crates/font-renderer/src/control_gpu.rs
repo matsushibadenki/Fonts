@@ -62,6 +62,7 @@ fn mixed_selection_renders_blue_handle_rings_at_transformed_positions() {
             fill: false,
         },
         EditorOverlay {
+            spacing: false,
             controls: &controls,
             nodes: &anchors,
             node: None,

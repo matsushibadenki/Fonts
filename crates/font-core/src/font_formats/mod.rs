@@ -132,3 +132,6 @@ pub fn export(doc: &FontDocument, format: Format) -> Result<Vec<u8>> {
         Format::Cmap => cmap::export(doc),
     }
 }
+
+pub(crate) use legacy::type1_encoding;
+pub(crate) use postscript::type1_with_name;

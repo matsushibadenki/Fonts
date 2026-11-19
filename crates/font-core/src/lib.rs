@@ -1,3 +1,4 @@
+pub mod glyph_spacing;
 pub mod image_trace;
 pub mod imported_layout;
 pub mod source_font;

@@ -150,6 +150,7 @@ fn render_component_edit(direct: bool, roundtrip: bool) {
             fill: true,
         },
         EditorOverlay {
+            spacing: false,
             controls: &Default::default(),
             nodes: &Default::default(),
             node: None,
