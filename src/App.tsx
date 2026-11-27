@@ -13,10 +13,9 @@ import {fontEditMessages} from './font-edit-i18n';
 import {proofCommand,proofError} from './ProofControls';
 import {Recovery} from './Recovery';
 import {FontExport} from './FontExport';
-import {FontLibrary} from './FontLibrary';
 import {libraryMessages} from './library-i18n';
 import {glyphLabel,unicodeCode} from './unicode';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {isTauri} from '@tauri-apps/api/core';
 import {useWorkspace} from './bridge';
@@ -26,12 +25,20 @@ import {Canvas} from './Canvas';
 import {IconButton,Panel} from './Panel';
 import {Icon} from './icons';
 import type {Dock,Layout,Panel as PanelId,Snapshot,SplitSide} from './types';
+const FontLibrary=lazy(()=>import('./FontLibrary').then(module=>({default:module.FontLibrary})));
 const panelIds:PanelId[]=['glyphs','metrics','outline','snippets'];
 function DropZone({dock,t,onDrop}:{dock:Dock;t:(k:Key)=>string;onDrop:(p:PanelId,d:Dock)=>void}){
   const [over,setOver]=useState(false);
   return <div className={`drop-zone drop-${dock} ${over?'over':''}`} data-dock={dock} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='move';setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();setOver(false);const p=e.dataTransfer.getData('text/plain') as PanelId;if(panelIds.includes(p))onDrop(p,dock);}}><Icon name={dock}/><span>{t(dock)}</span></div>;
 }
 export default function App(){
+  const label=isTauri()?getCurrentWindow().label:'main';
+  return label==='font-library'
+    ? <Suspense fallback={null}><FontLibrary/></Suspense>
+    : <EditorApp label={label}/>;
+}
+function EditorApp({label}:{label:string}){
+
   const {state,error,setError,edit,layout,run,refresh}=useWorkspace();
   const [stage,setStage]=useState<'space'|'export'|null>(null);
   const [preflightRequest,setPreflightRequest]=useState<(PreflightRequest & {epoch:number})|null>(null);
@@ -43,7 +50,6 @@ export default function App(){
   const [dragging,setDragging]=useState<PanelId|null>(null);
   const dragRef=useRef<PanelId|null>(null);
   const setDrag=(p:PanelId|null)=>{dragRef.current=p;setDragging(p);};
-  const label=isTauri()?getCurrentWindow().label:'main';
   const floating=panelIds.find(p=>label===`panel-${p}`);
   const t=(key:Key)=>messages[state?.workspace.locale||'ja'][key];
   useEffect(()=>{document.documentElement.lang=state?.workspace.locale==='zh_cn'?'zh-CN':state?.workspace.locale||'ja';},[state?.workspace.locale]);
@@ -136,7 +142,6 @@ export default function App(){
       setNavigating(false);
     }
   };
-  if(label==='font-library')return <FontLibrary state={state}/>;
   return <div className={`app ${floating?'floating-app':''}`} onPointerUp={e=>{
     if(!dragRef.current)return;
     const relative=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-relative]');

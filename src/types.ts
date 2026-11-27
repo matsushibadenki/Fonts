@@ -31,6 +31,7 @@ export interface Snapshot {
   properties:FontProperties;presets:[string,number][];
   proof:{color:boolean;source:string|null;active:boolean;settings:ProofSettings;missing_count?:number;missing:number[];empty:number;comparison:boolean;height:number};
   family:string;epoch:number;revision:number;glyph:number;character:string;codepoints:number[];name:string;cid:number|null;advance:number;spacing_bounds:[[number,number],[number,number]]|null;ascender:number;descender:number;upm:number;unencoded:number;cid_system:{registry:string;ordering:string;supplement:number}|null;
+  glyphs_token:string;
   glyphs:{id:number;character:string;codepoints:number[];name:string;cid:number|null;reviewed:boolean;has_outline:boolean;has_open_contour:boolean}[];
   contours:{linked:boolean;uuid:string|null;start_id:string|null;nodes:number;closed:boolean;start:[number,number];segments:{node_id:string|null;end:[number,number];deletable:boolean;closure:boolean}[]}[];
   workspace:{trees:Partial<Record<Dock,DockNode>>;schema_version:number;revision:number;locale:Locale;panels:Record<Panel,Placement>;active:Partial<Record<Dock,Panel>>;left_width:number;right_width:number;bottom_height:number};
@@ -38,3 +39,5 @@ export interface Snapshot {
 }
 export type Edit = {type:string;[key:string]:unknown};
 export type Layout = {type:'relative';panel:Panel;target:Panel;side:SplitSide}|{type:'resize_split';dock:Dock;path:number[];value:number}|{type:'float'|'activate';panel:Panel}|{type:'dock';panel:Panel;dock:Dock}|{type:'resize';dock:Dock;value:number}|{type:'reset'};
+
+export type LibraryContext = Pick<Snapshot,'family'|'unencoded'|'cid_system'|'epoch'|'revision'> & {workspace:Pick<Snapshot['workspace'],'locale'>};

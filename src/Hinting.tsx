@@ -3,13 +3,13 @@ import {convertFileSrc,invoke} from '@tauri-apps/api/core';
 import {IconButton} from './Panel';
 import {Icon} from './icons';
 import {libraryError,libraryMessages} from './library-i18n';
-import type {Snapshot} from './types';
+import type {LibraryContext} from './types';
 import {hintingLabels,hintingError} from './hinting-i18n';
 
 type Info={family:string;extension:string;true_type:boolean;can_autohint:boolean;instructed_glyphs:number;instruction_bytes:number;tables:string[]};
 type Comparison={generation:number;sample:string;missing:number;auto_error:string|null;columns:number;sizes:number[]};
 type Report={path:string;bytes:number;verified:boolean};
-export function Hinting({id,state,disabled,postscriptName=false}:{id:number;state:Snapshot;disabled:boolean;postscriptName?:boolean}){
+export function Hinting({id,state,disabled,postscriptName=false}:{id:number;state:LibraryContext;disabled:boolean;postscriptName?:boolean}){
  const t=hintingLabels[state.workspace.locale];const dialog=useRef<HTMLDialogElement>(null);const pending=useRef(false);
  const [info,setInfo]=useState<Info|null>(null);const [mode,setMode]=useState('preserve');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [report,setReport]=useState<Report|null>(null);
  const [comparison,setComparison]=useState<Comparison|null>(null);const [sample,setSample]=useState('AaHn0123');const [zoom,setZoom]=useState(1);const [imageError,setImageError]=useState(false);

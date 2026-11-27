@@ -66,7 +66,10 @@ fn workspace_file(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
 fn persist(app: &tauri::AppHandle) {
     if let Some(path) = workspace_file(app) {
         let model = app.state::<AppState>();
-        let model = model.0.lock().unwrap();
+        let Ok(model) = model.0.lock() else {
+            eprintln!("Cannot save workspace: application state lock failed");
+            return;
+        };
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
@@ -83,16 +86,20 @@ fn publish(app: &tauri::AppHandle) {
     let _ = app.emit("state-changed", ());
     #[cfg(target_os = "macos")]
     if let Some(w) = app.get_webview_window("main") {
-        let app = app.clone();
-        let _ = w.run_on_main_thread(move || {
-            let state = app.state::<AppState>();
-            if let Ok(m) = state.0.lock() {
-                if let Err(e) = native::redraw(&m) {
-                    let _ = app.emit("canvas-error", e);
-                }
-            };
-        });
+        let _ = schedule_redraw(&w);
     }
+}
+#[cfg(target_os = "macos")]
+fn schedule_redraw(window: &WebviewWindow) -> tauri::Result<()> {
+    let app = window.app_handle().clone();
+    window.run_on_main_thread(move || {
+        let state = app.state::<AppState>();
+        if let Ok(model) = state.0.lock() {
+            if let Err(error) = native::redraw(&model) {
+                let _ = app.emit("canvas-error", error);
+            }
+        };
+    })
 }
 fn allowed(window: &WebviewWindow) -> Result<(), String> {
     if updates::installing() {
@@ -107,9 +114,29 @@ fn allowed(window: &WebviewWindow) -> Result<(), String> {
     }
 }
 #[tauri::command]
-fn snapshot(window: WebviewWindow, state: tauri::State<AppState>) -> Result<Snapshot, String> {
+fn snapshot(
+    window: WebviewWindow,
+    state: tauri::State<AppState>,
+    known_glyphs_token: Option<String>,
+) -> Result<Snapshot, String> {
     allowed(&window)?;
-    Ok(state.0.lock().map_err(|_| "state_poisoned")?.snapshot())
+    Ok(state
+        .0
+        .lock()
+        .map_err(|_| "state_poisoned")?
+        .snapshot_since(known_glyphs_token.as_deref()))
+}
+#[tauri::command]
+fn library_context(
+    window: WebviewWindow,
+    state: tauri::State<AppState>,
+) -> Result<model::LibraryContext, String> {
+    allowed(&window)?;
+    Ok(state
+        .0
+        .lock()
+        .map_err(|_| "state_poisoned")?
+        .library_context())
 }
 #[tauri::command]
 async fn edit(window: WebviewWindow, action: Action, epoch: u64) -> Result<u64, String> {
@@ -133,7 +160,14 @@ async fn edit(window: WebviewWindow, action: Action, epoch: u64) -> Result<u64, 
         let app = window.app_handle().clone();
         window
             .run_on_main_thread(move || {
-                let locale = app.state::<AppState>().0.lock().unwrap().workspace.locale;
+                let state = app.state::<AppState>();
+                let locale = match state.0.lock() {
+                    Ok(model) => model.workspace.locale,
+                    Err(_) => {
+                        eprintln!("Cannot update menu: application state lock failed");
+                        return;
+                    }
+                };
                 if let Ok(menu) = menu::build(&app, locale) {
                     let _ = app.set_menu(menu);
                     menu::refresh(&app);
@@ -227,19 +261,7 @@ async fn pointer(window: WebviewWindow, request: PointerRequest) -> Result<(), S
         publish(window.app_handle());
     } else {
         #[cfg(target_os = "macos")]
-        {
-            let app = window.app_handle().clone();
-            window
-                .run_on_main_thread(move || {
-                    let state = app.state::<AppState>();
-                    if let Ok(m) = state.0.lock() {
-                        if let Err(e) = native::redraw(&m) {
-                            let _ = app.emit("canvas-error", e);
-                        }
-                    };
-                })
-                .map_err(|e| e.to_string())?;
-        }
+        schedule_redraw(&window).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -451,7 +473,10 @@ static EXIT_CONFIRMED: std::sync::atomic::AtomicBool = std::sync::atomic::Atomic
 fn confirm_discard(app: &tauri::AppHandle) -> bool {
     let state = app.state::<AppState>();
     let (names, locale) = {
-        let m = state.0.lock().unwrap();
+        let Ok(m) = state.0.lock() else {
+            eprintln!("Cannot confirm unsaved changes: application state lock failed");
+            return false;
+        };
         (
             m.all_documents()
                 .filter(|d| d.unsaved())
@@ -681,6 +706,7 @@ fn main() {
             snippets::snippet_action,
             components::component_action,
             snapshot,
+            library_context,
             edit,
             pointer,
             canvas,

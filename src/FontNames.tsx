@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {IconButton} from './Panel';
-import type {Snapshot} from './types';
+import type {LibraryContext} from './types';
 const labels={en:{title:'Font name inspection',clear:'Clear history',choosing:'Choose a folder…',discovering:'Finding fonts',scanning:'Inspecting fonts',repairing:'Saving repaired copies',clearing:'Clearing history',complete:'Complete',scan:'Choose folder',fix:'Save repaired copies',close:'Close',help:'Checks PostScript and CFF names in OTF fonts. Repaired copies are saved in Fonts-NameFixed beside each source. Original files are preserved. Collections and WOFF2 are not repaired.',matched:'Matched',mismatch:'Mismatch',unsupported:'Not applicable',invalid:'Invalid',fixed:'Copy saved',failed:'Failed (file changed, output exists or cannot be written)',limit:'Scan limit reached; results are partial.',error:'Could not inspect or repair fonts.'},ja:{title:'フォント名称の検査',clear:'履歴を消去',choosing:'フォルダーを選択中…',discovering:'フォントを検索中',scanning:'フォントを検査中',repairing:'修正コピーを保存中',clearing:'履歴を消去中',complete:'完了',scan:'フォルダーを選択',fix:'修正コピーを保存',close:'閉じる',help:'OTFのPostScript名とCFF名を検査します。修正コピーは各元ファイルと同じ場所のFonts-NameFixedフォルダーへ保存し、元ファイルは残します。コレクション・WOFF2は修正対象外です。',matched:'一致',mismatch:'不一致',unsupported:'対象外',invalid:'不正なフォント',fixed:'コピー保存済み',failed:'失敗（元ファイル変更・保存先の重複・書込不可）',limit:'検査上限に達したため、一部の結果です。',error:'フォントを検査・修正できませんでした。'},zh_cn:{title:'字体名称检查',clear:'清除历史记录',choosing:'正在选择文件夹…',discovering:'正在查找字体',scanning:'正在检查字体',repairing:'正在保存修复副本',clearing:'正在清除历史记录',complete:'完成',scan:'选择文件夹',fix:'保存修复副本',close:'关闭',help:'检查 OTF 的 PostScript 名称和 CFF 名称。修复副本保存在原文件旁的 Fonts-NameFixed 文件夹中，保留原文件。不修复字体集合或 WOFF2。',matched:'一致',mismatch:'不一致',unsupported:'不适用',invalid:'字体无效',fixed:'已保存副本',failed:'失败（文件已更改、输出已存在或无法写入）',limit:'已达到扫描限制，结果不完整。',error:'无法检查或修复字体。'}};
 type Report={generation:number;truncated:boolean;rows:{path:string;postscript:string;cff:string;status:'matched'|'mismatch'|'unsupported'|'invalid'|'fixed'|'failed'}[]};
 type Progress={running:boolean;phase:'choosing'|'discovering'|'scanning'|'repairing'|'clearing'|'complete';completed:number;total:number|null;discovered:number;current:string|null};
-export function FontNames({state,disabled}:{state:Snapshot;disabled:boolean}){
+export function FontNames({state,disabled}:{state:Pick<LibraryContext,'workspace'>;disabled:boolean}){
  const t=labels[state.workspace.locale];
  const dialog=useRef<HTMLDialogElement>(null);
  const pending=useRef(false);

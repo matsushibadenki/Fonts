@@ -4,7 +4,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {IconButton} from './Panel';
 import {Icon} from './icons';
 import {libraryMessages,libraryError} from './library-i18n';
-import type {Snapshot,Locale} from './types';
+import type {LibraryContext,Locale} from './types';
 export type ColorInfo={family:string;formats:string[];palettes:number;preview:boolean;extension:string;sample:string};
 const labels={
  en:{edit:'Edit color project',title:'Color font',preview:'Preview',export:'Export color font',close:'Close',palette:'Preview palette',text:'Sample text',size:'Preview size',busy:'Processing…',verified:'Color font verified',missing:'Missing characters',unsupported:'This color format cannot be previewed. Color data is preserved on export.',svgUnsupported:'This SVG contains unsupported content. See ⓘ for supported features.',svgInvalid:'The SVG data or its glyph references are invalid.',svgLimit:'The SVG exceeds the preview complexity limit.',help:'Preserves color tables, palettes, shaping, bitmap strikes and variations in a standalone TTF/OTF or WOFF2. Palette selection here affects preview only. Open a color project to edit CPAL colors and save the embedded font. Preview uses Unicode glyph mapping without shaping or emoji sequence composition. SVG supports static vector shapes, embedded PNG/JPEG, gradients, clipping and opacity; external resources are blocked. Scripts, text, stylesheets, animation, filters, patterns and masks are not supported.',error:'Could not process the color font.',invalid:'Output validation failed.',expired:'Reopen this color font to continue.',conflict:'The document changed. Preview again.',settings:'Use 1–64 characters, a size of 12–192, and a valid palette.',limit:'The sample exceeds the preview area. Shorten it or reduce its size.'},
@@ -13,7 +13,7 @@ const labels={
 };
 export function colorFontError(locale:Locale,error:unknown){const s=String(error),t=labels[locale],w=woff2Labels[locale],key=libraryError(s);return key?libraryMessages[locale][key]:s==='color_svg_unsupported'?t.svgUnsupported:s==='color_svg_invalid'?t.svgInvalid:s==='color_svg_limit'?t.svgLimit:s==='woff2_options_invalid'?w.options:s==='woff2_invalid'?w.invalid:s==='color_settings'?t.settings:s==='color_render_limit'?t.limit:s==='color_invalid_output'?t.invalid:s==='color_expired'?t.expired:s==='Conflict'?t.conflict:t.error;}
 type Report={path:string|null;bytes:number;verified:boolean;missing:number};
-export function ColorFonts({id,state,disabled,postscriptName=false}:{id:number;state:Snapshot;disabled:boolean;postscriptName?:boolean}){
+export function ColorFonts({id,state,disabled,postscriptName=false}:{id:number;state:LibraryContext;disabled:boolean;postscriptName?:boolean}){
  const w=woff2Labels[state.workspace.locale];const [output,setOutput]=useState('original');const [quality,setQuality]=useState(5);
  const t=labels[state.workspace.locale];const dialog=useRef<HTMLDialogElement>(null);const pending=useRef(false);const [info,setInfo]=useState<ColorInfo|null>(null);const [text,setText]=useState('');const [size,setSize]=useState(96);const [palette,setPalette]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [report,setReport]=useState<Report|null>(null);
  const fail=(e:unknown)=>setError(colorFontError(state.workspace.locale,e));

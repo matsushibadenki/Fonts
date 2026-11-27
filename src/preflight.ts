@@ -1,4 +1,4 @@
-import {matchesGlyph} from './unicode';
+import {matchesGlyph} from './unicode.ts';
 import type {Snapshot} from './types';
 
 export const preflightLabels = {

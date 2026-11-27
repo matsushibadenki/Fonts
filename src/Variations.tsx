@@ -3,7 +3,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {IconButton} from './Panel';
 import {Icon} from './icons';
 import {libraryMessages,libraryError} from './library-i18n';
-import type {Snapshot,Locale} from './types';
+import type {LibraryContext,Locale} from './types';
 const labels={
  en:{edit:'Edit variable project',instance:'Named instance',custom:'Custom axes',defaultInstance:'Default',instanceError:'This named instance is invalid. Select it again.',title:'Variable font',preview:'Preview',open:'Open static instance',save:'Export static instance',reset:'Reset axes',close:'Close',text:'Preview text',format:'Format',verified:'Static font verified',loading:'Processing…',help:'Preview appears in the main canvas. Bake gvar/CFF2 outlines and HVAR/MVAR metrics into a new unhinted static font. Supported OpenType shaping, positioning and variation sequences are resolved and retained. Color fonts use color projects; edited static outlines are unhinted. Variable projects preserve the source font and editable axis settings.',invalid:'Could not process this variable font.',range:'Enter an axis value within its range.',hidden:'Hidden axis',conflict:'The document changed. Preview again.',unsupported:'Unsupported variable font (up to 63 axes).'},
  ja:{edit:'可変フォントのコピーを編集',instance:'名前付きインスタンス',custom:'カスタム軸',defaultInstance:'既定',instanceError:'インスタンスの設定が一致しません。選択し直してください。',title:'可変フォント',preview:'プレビュー',open:'静的インスタンスを開く',save:'静的インスタンスを出力',reset:'軸をリセット',close:'閉じる',text:'プレビューテキスト',format:'出力形式',verified:'静的フォントを検証しました',loading:'処理中…',help:'プレビューはメインキャンバスに表示します。gvar/CFF2の輪郭とHVAR/MVARのメトリクスを新しい静的フォントに展開します。対応するOpenTypeの組版・位置調整・異体字シーケンスも静的化して保持します。カラーは専用プロジェクトを使用し、静的な輪郭編集ではヒンティングを保持しません。可変プロジェクトでは元フォントと軸設定を保持します。',invalid:'可変フォントを処理できませんでした。',range:'軸の範囲内の値を入力してください。',hidden:'非表示軸',conflict:'文書が変更されました。再度プレビューしてください。',unsupported:'未対応の可変フォントです（軸は63個まで）。'},
@@ -12,7 +12,7 @@ const labels={
 type Axis={tag:string;name:string;min:number;default:number;max:number;hidden:boolean};
 type Instance={id:number;name:string;names:Record<string,string>;coordinates:Record<string,number>};
 type Report={path:string;bytes:number;verified:boolean};
-export function Variations({id,state,disabled,postscriptName=false}:{id:number;state:Snapshot;disabled:boolean;postscriptName?:boolean}){
+export function Variations({id,state,disabled,postscriptName=false}:{id:number;state:LibraryContext;disabled:boolean;postscriptName?:boolean}){
  const t=labels[state.workspace.locale];const dialog=useRef<HTMLDialogElement>(null);const pending=useRef(false);
  const [instances,setInstances]=useState<Instance[]>([]);const [instance,setInstance]=useState<number|null>(0);
  const [axes,setAxes]=useState<Axis[]>([]);const [values,setValues]=useState<Record<string,number>>({});const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [report,setReport]=useState<Report|null>(null);const [format,setFormat]=useState('ttf');const [text,setText]=useState('ABC あいう 中文 0123456789');

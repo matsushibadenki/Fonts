@@ -1,3 +1,4 @@
+import {manageSubscriptions} from './event-subscriptions';
 import {PostScriptFilename} from './PostScriptFilename';
 import {FontNames} from './FontNames';
 import {Specimen} from './Specimen';
@@ -14,11 +15,43 @@ import {IconButton} from './Panel';
 import {Icon} from './icons';
 import {libraryMessages,libraryError} from './library-i18n';
 import type {LibraryKey} from './library-i18n';
-import type {Snapshot} from './types';
+import type {LibraryContext} from './types';
+import {listen} from '@tauri-apps/api/event';
+import {messages} from './i18n';
 const outputLabels={en:{original:'Original file',convert:'Convert'},ja:{original:'元ファイルを出力',convert:'変換'},zh_cn:{original:'导出原文件',convert:'转换'}};
 type Entry={id:number;family:string;family_ja:string|null;style_ja:string|null;style:string;format:string;cid:boolean;path:string;index:number;source:string;glyphs:number;variable:boolean;color:ColorInfo|null;outline:boolean};
 type Page={entries:Entry[];locations:{source:string;path:string;status:string}[];managed:{id:string;family:string;active:boolean}[];total:number;page:number;skipped:number;truncated:boolean;platform:string};
-export function FontLibrary({state}:{state:Snapshot}){
+export function FontLibrary(){
+  const [state,setState]=useState<LibraryContext|null>(null);
+  const [error,setError]=useState('');
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    let alive=true;
+    let request=0;
+    const refresh=async()=>{
+      const id=++request;
+      try{
+        const context=await invoke<LibraryContext>('library_context');
+        if(alive&&id===request){setState(context);setError('');}
+      }catch(error){if(alive&&id===request)setError(String(error));}
+    };
+    const unsubscribe=manageSubscriptions(
+      [listen('state-changed',()=>void refresh())],
+      ()=>void refresh(),
+      error=>setError(String(error)),
+    );
+    return()=>{alive=false;unsubscribe();};
+  },[retry]);
+  const locale=state?.workspace.locale??'ja';
+  useEffect(()=>{document.documentElement.lang=locale==='zh_cn'?'zh-CN':locale;},[locale]);
+  if(!state)return <div className="startup" role={error?'alert':'status'}>
+    {error||messages[locale].loading}
+    {error&&<button onClick={()=>{setError('');setRetry(n=>n+1);}}>{messages[locale].retry}</button>}
+  </div>;
+  return <LibraryContent state={state}/>;
+}
+
+function LibraryContent({state}:{state:LibraryContext}){
   const t=(key:LibraryKey)=>libraryMessages[state.workspace.locale][key];
   const output=outputLabels[state.workspace.locale];
   const familyName=(font:Entry)=>state.workspace.locale==='ja'?(font.family_ja||font.family):font.family;
