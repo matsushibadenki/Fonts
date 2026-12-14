@@ -44,7 +44,7 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<Contour>> {
 fn numeric(o: &Object) -> Result<f64> {
     match o {
         Object::Integer(n) => Ok(*n as f64),
-        Object::Real(n) => Ok(f64::from(*n)),
+        Object::Real(n) => Ok(*n),
         _ => Err("clipboard_invalid"),
     }
 }

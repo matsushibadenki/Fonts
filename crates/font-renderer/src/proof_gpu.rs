@@ -40,6 +40,7 @@ fn readback(shaped: bool) {
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let v = Viewport {
         width: 256.,

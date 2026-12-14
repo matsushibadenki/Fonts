@@ -1,10 +1,10 @@
 {
-  "checked_on": "2026-11-23",
+  "checked_on": "2026-12-14",
   "scope": "All locked Rust and npm packages, including build/test/optional/non-host packages. Not a binary linkage SBOM. Embedded native and system libraries require the separate README review.",
   "policy": "MIT for Fonts-owned code, including owner-authorized LumaPaint copies. Third-party code retains the selected upstream license; AND terms are cumulative. FreeType uses FTL. Built-in snippet geometry remains CC0-1.0.",
   "lockfile_sha256": {
-    "Cargo.lock": "84f8f8a35a18100e1cb0634b8bc071af58f2f13a88deec8070624b26209d1408",
-    "package-lock.json": "924f8b839445bd1563bdfd48274e3fe701c51da714ed3cbc6a9d7165e7310b19"
+    "Cargo.lock": "6679c46388f8751e1518a30b9d869a30159ab327341cdb8096be1d7a93b86f4d",
+    "package-lock.json": "0b70dd2570f436cfe873b5db806f2ccf8ec7fed05d9bcb994025913b18b10fb1"
   },
   "rust": [
     {
@@ -94,7 +94,7 @@
     },
     {
       "name": "allocator-api2",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -107,7 +107,7 @@
     },
     {
       "name": "android_system_properties",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -120,7 +120,7 @@
     },
     {
       "name": "anyhow",
-      "version": "1.0.104",
+      "version": "1.0.105",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -145,7 +145,7 @@
     },
     {
       "name": "arrayvec",
-      "version": "0.7.8",
+      "version": "0.7.9",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -170,8 +170,21 @@
       "upstream_notice_review_required": false
     },
     {
+      "name": "async-channel",
+      "version": "2.5.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/smol-rs/async-channel",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
       "name": "atk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -183,7 +196,7 @@
     },
     {
       "name": "atk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -248,37 +261,11 @@
     },
     {
       "name": "bit-set",
-      "version": "0.10.0",
-      "declared_license": "Apache-2.0 OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/contain-rs/bit-set",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bit-set",
       "version": "0.11.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/contain-rs/bit-vec",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bit-set",
-      "version": "0.8.0",
-      "declared_license": "Apache-2.0 OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/contain-rs/bit-set",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -292,45 +279,6 @@
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/contain-rs/bit-vec",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bit-vec",
-      "version": "0.8.0",
-      "declared_license": "Apache-2.0 OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/contain-rs/bit-vec",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bit-vec",
-      "version": "0.9.1",
-      "declared_license": "Apache-2.0 OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/contain-rs/bit-vec",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bitflags",
-      "version": "1.3.2",
-      "declared_license": "MIT/Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/bitflags/bitflags",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -352,20 +300,7 @@
     },
     {
       "name": "block-buffer",
-      "version": "0.10.4",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/utils",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "block-buffer",
-      "version": "0.12.1",
+      "version": "0.12.2",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -401,7 +336,7 @@
     },
     {
       "name": "brotli",
-      "version": "9.1.3",
+      "version": "9.1.5",
       "declared_license": "BSD-3-Clause AND MIT",
       "selected_license": "BSD-3-Clause AND MIT",
       "origin": "crates.io",
@@ -426,26 +361,13 @@
     },
     {
       "name": "brotli-decompressor",
-      "version": "6.3.2",
+      "version": "6.4.2",
       "declared_license": "BSD-3-Clause/MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/dropbox/rust-brotli-decompressor",
       "local_notice_files": [
         "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "bs58",
-      "version": "0.5.1",
-      "declared_license": "MIT/Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/Nullus157/bs58-rs",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
       ],
       "upstream_notice_review_required": false
     },
@@ -492,7 +414,7 @@
     },
     {
       "name": "byteorder",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "declared_license": "Unlicense OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -531,7 +453,7 @@
     },
     {
       "name": "cairo-rs",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -543,7 +465,7 @@
     },
     {
       "name": "cairo-sys-rs",
-      "version": "0.18.2",
+      "version": "0.22.9",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -568,7 +490,7 @@
     },
     {
       "name": "cargo-platform",
-      "version": "0.1.9",
+      "version": "0.3.3",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -581,7 +503,7 @@
     },
     {
       "name": "cargo_metadata",
-      "version": "0.19.2",
+      "version": "0.23.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -618,7 +540,7 @@
     },
     {
       "name": "cc",
-      "version": "1.11.3",
+      "version": "1.14.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -653,7 +575,7 @@
     },
     {
       "name": "cfg-expr",
-      "version": "0.15.8",
+      "version": "0.20.11",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -687,31 +609,6 @@
       "local_notice_files": [
         "LICENSE",
         "NOTICES.md"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "chacha20",
-      "version": "0.10.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/stream-ciphers",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "chrono",
-      "version": "0.4.45",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/chronotope/chrono",
-      "local_notice_files": [
-        "LICENSE.txt"
       ],
       "upstream_notice_review_required": false
     },
@@ -754,13 +651,26 @@
     },
     {
       "name": "combine",
-      "version": "4.6.9",
+      "version": "4.6.10",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/Marwes/combine",
       "local_notice_files": [
         "LICENSE"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "concurrent-queue",
+      "version": "2.5.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/smol-rs/concurrent-queue",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
       ],
       "upstream_notice_review_required": false
     },
@@ -779,7 +689,7 @@
     },
     {
       "name": "constant_time_eq",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "declared_license": "CC0-1.0 OR MIT-0 OR Apache-2.0",
       "selected_license": "CC0-1.0",
       "origin": "crates.io",
@@ -793,7 +703,7 @@
     },
     {
       "name": "cookie",
-      "version": "0.18.2",
+      "version": "0.18.4",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -807,19 +717,6 @@
     {
       "name": "core-foundation",
       "version": "0.10.1",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/core-foundation-rs",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "core-foundation",
-      "version": "0.9.4",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -897,20 +794,7 @@
     },
     {
       "name": "cpufeatures",
-      "version": "0.2.17",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/utils",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "cpufeatures",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -923,7 +807,7 @@
     },
     {
       "name": "crc32fast",
-      "version": "1.5.5",
+      "version": "1.5.6",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -975,19 +859,6 @@
     },
     {
       "name": "crypto-common",
-      "version": "0.1.7",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/traits",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "crypto-common",
       "version": "0.2.2",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -996,18 +867,6 @@
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "cssparser",
-      "version": "0.37.0",
-      "declared_license": "MPL-2.0",
-      "selected_license": "MPL-2.0",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/rust-cssparser",
-      "local_notice_files": [
-        "LICENSE"
       ],
       "upstream_notice_review_required": false
     },
@@ -1149,19 +1008,6 @@
     },
     {
       "name": "digest",
-      "version": "0.10.7",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/traits",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "digest",
       "version": "0.11.3",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -1269,19 +1115,7 @@
     },
     {
       "name": "dom_query",
-      "version": "0.28.0",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/niklak/dom_query",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "dom_query",
-      "version": "0.29.0",
+      "version": "0.30.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1472,6 +1306,32 @@
       "upstream_notice_review_required": false
     },
     {
+      "name": "event-listener",
+      "version": "5.4.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/smol-rs/event-listener",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "event-listener-strategy",
+      "version": "0.5.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/smol-rs/event-listener-strategy",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
       "name": "fastrand",
       "version": "2.5.0",
       "declared_license": "Apache-2.0 OR MIT",
@@ -1491,6 +1351,19 @@
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/image-rs/fdeflate",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "fearless_simd",
+      "version": "1.3.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/linebender/fearless_simd",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -1524,8 +1397,60 @@
       "upstream_notice_review_required": false
     },
     {
+      "name": "filtra",
+      "version": "0.1.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/LaurenzV/filtra",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "filtra_core",
+      "version": "0.1.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/LaurenzV/filtra",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "filtra_kernels",
+      "version": "0.1.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/LaurenzV/filtra",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "filtra_types",
+      "version": "0.1.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/LaurenzV/filtra",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
       "name": "find-msvc-tools",
-      "version": "0.1.15",
+      "version": "0.1.18",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1808,7 +1733,7 @@
     },
     {
       "name": "gdk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1820,7 +1745,7 @@
     },
     {
       "name": "gdk-pixbuf",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1832,7 +1757,7 @@
     },
     {
       "name": "gdk-pixbuf-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1844,7 +1769,7 @@
     },
     {
       "name": "gdk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1856,7 +1781,7 @@
     },
     {
       "name": "gdkwayland-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1868,7 +1793,7 @@
     },
     {
       "name": "gdkx11",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1880,23 +1805,11 @@
     },
     {
       "name": "gdkx11-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/gtk-rs/gtk3-rs",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "generic-array",
-      "version": "0.14.7",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/fizyk20/generic-array.git",
       "local_notice_files": [
         "LICENSE"
       ],
@@ -1930,7 +1843,7 @@
     },
     {
       "name": "getrandom",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1956,7 +1869,7 @@
     },
     {
       "name": "gio",
-      "version": "0.18.4",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1968,7 +1881,7 @@
     },
     {
       "name": "gio-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -1990,7 +1903,7 @@
     },
     {
       "name": "glib",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2002,7 +1915,7 @@
     },
     {
       "name": "glib-macros",
-      "version": "0.18.5",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2014,7 +1927,7 @@
     },
     {
       "name": "glib-sys",
-      "version": "0.18.1",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2039,7 +1952,7 @@
     },
     {
       "name": "glow",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "declared_license": "MIT OR Apache-2.0 OR Zlib",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2065,7 +1978,7 @@
     },
     {
       "name": "gobject-sys",
-      "version": "0.18.0",
+      "version": "0.22.9",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2090,7 +2003,7 @@
     },
     {
       "name": "gtk",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2102,7 +2015,7 @@
     },
     {
       "name": "gtk-sys",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2114,7 +2027,7 @@
     },
     {
       "name": "gtk3-macros",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2178,50 +2091,11 @@
     },
     {
       "name": "heck",
-      "version": "0.4.1",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/withoutboats/heck",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "heck",
       "version": "0.5.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/withoutboats/heck",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "hex",
-      "version": "0.4.3",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/KokaKiwi/rust-hex",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "html5ever",
-      "version": "0.39.0",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/html5ever",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -2243,7 +2117,7 @@
     },
     {
       "name": "http",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2293,7 +2167,7 @@
     },
     {
       "name": "hybrid-array",
-      "version": "0.4.15",
+      "version": "0.4.16",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2306,7 +2180,7 @@
     },
     {
       "name": "hyper",
-      "version": "1.12.0",
+      "version": "1.13.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2332,7 +2206,7 @@
     },
     {
       "name": "hyper-util",
-      "version": "0.1.21",
+      "version": "0.1.22",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2366,7 +2240,7 @@
     },
     {
       "name": "i_overlay",
-      "version": "9.2.0",
+      "version": "9.3.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2395,32 +2269,6 @@
       "repository": "https://github.com/iShape-Rust/iTree",
       "local_notice_files": [
         "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "iana-time-zone",
-      "version": "0.1.65",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/strawlab/iana-time-zone",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "iana-time-zone-haiku",
-      "version": "0.1.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/strawlab/iana-time-zone",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
       ],
       "upstream_notice_review_required": false
     },
@@ -2573,7 +2421,7 @@
     },
     {
       "name": "image-webp",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2611,7 +2459,7 @@
     },
     {
       "name": "indexmap",
-      "version": "2.14.2",
+      "version": "2.15.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2649,7 +2497,7 @@
     },
     {
       "name": "ipnet",
-      "version": "2.12.2",
+      "version": "2.12.3",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2675,7 +2523,7 @@
     },
     {
       "name": "javascriptcore-rs",
-      "version": "1.1.2",
+      "version": "2.1.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2688,153 +2536,13 @@
     },
     {
       "name": "javascriptcore-rs-sys",
-      "version": "1.1.1",
+      "version": "2.1.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/tauri-apps/javascriptcore-rs",
       "local_notice_files": [
         "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff",
-      "version": "0.2.46",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff",
-      "version": "1.0.2",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-core",
-      "version": "0.1.8",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-core",
-      "version": "1.0.1",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-static",
-      "version": "0.2.46",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-static",
-      "version": "1.0.2",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-tzdb",
-      "version": "0.1.10",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-tzdb",
-      "version": "1.0.0",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-tzdb-platform",
-      "version": "0.1.3",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "jiff-tzdb-platform",
-      "version": "1.0.0",
-      "declared_license": "Unlicense OR MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/BurntSushi/jiff",
-      "local_notice_files": [
-        "COPYING",
-        "LICENSE-MIT",
-        "UNLICENSE"
       ],
       "upstream_notice_review_required": false
     },
@@ -2922,7 +2630,7 @@
     },
     {
       "name": "json-patch",
-      "version": "4.2.0",
+      "version": "5.0.0",
       "declared_license": "MIT/Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2935,7 +2643,7 @@
     },
     {
       "name": "jsonptr",
-      "version": "0.7.1",
+      "version": "0.8.2",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -2997,7 +2705,7 @@
     },
     {
       "name": "libappindicator",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3011,7 +2719,7 @@
     },
     {
       "name": "libappindicator-sys",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3047,7 +2755,7 @@
     },
     {
       "name": "libloading",
-      "version": "0.7.4",
+      "version": "0.8.9",
       "declared_license": "ISC",
       "selected_license": "ISC",
       "origin": "crates.io",
@@ -3059,7 +2767,7 @@
     },
     {
       "name": "libloading",
-      "version": "0.8.9",
+      "version": "0.9.1",
       "declared_license": "ISC",
       "selected_license": "ISC",
       "origin": "crates.io",
@@ -3147,7 +2855,7 @@
     },
     {
       "name": "litrs",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3186,7 +2894,7 @@
     },
     {
       "name": "lopdf",
-      "version": "0.47.0",
+      "version": "0.48.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3207,15 +2915,30 @@
       "upstream_notice_review_required": false
     },
     {
-      "name": "markup5ever",
-      "version": "0.39.0",
-      "declared_license": "MIT OR Apache-2.0",
+      "name": "macro_rules_attribute",
+      "version": "0.2.3",
+      "declared_license": "Apache-2.0 OR MIT OR Zlib",
       "selected_license": "MIT",
       "origin": "crates.io",
-      "repository": "https://github.com/servo/html5ever",
+      "repository": "https://github.com/danielhenrymantilla/macro_rules_attribute-rs",
       "local_notice_files": [
         "LICENSE-APACHE",
-        "LICENSE-MIT"
+        "LICENSE-MIT",
+        "LICENSE-ZLIB"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "macro_rules_attribute-proc_macro",
+      "version": "0.2.3",
+      "declared_license": "Apache-2.0 OR MIT OR Zlib",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/danielhenrymantilla/macro_rules_attribute-rs",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT",
+        "LICENSE-ZLIB"
       ],
       "upstream_notice_review_required": false
     },
@@ -3247,7 +2970,7 @@
     },
     {
       "name": "memchr",
-      "version": "2.8.3",
+      "version": "2.8.4",
       "declared_license": "Unlicense OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3286,7 +3009,7 @@
     },
     {
       "name": "minisign-verify",
-      "version": "0.3.0",
+      "version": "0.3.2",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3328,7 +3051,7 @@
     },
     {
       "name": "mio",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3340,7 +3063,7 @@
     },
     {
       "name": "moxcms",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "declared_license": "BSD-3-Clause OR Apache-2.0",
       "selected_license": "Apache-2.0",
       "origin": "crates.io",
@@ -3353,7 +3076,7 @@
     },
     {
       "name": "muda",
-      "version": "0.20.0",
+      "version": "0.22.2",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3380,7 +3103,7 @@
     },
     {
       "name": "naga",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3393,7 +3116,7 @@
     },
     {
       "name": "naga-types",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3789,7 +3512,7 @@
     },
     {
       "name": "pango",
-      "version": "0.18.3",
+      "version": "0.22.9",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3801,13 +3524,27 @@
     },
     {
       "name": "pango-sys",
-      "version": "0.18.0",
+      "version": "0.22.11",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/gtk-rs/gtk-rs-core",
       "local_notice_files": [
         "LICENSE"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "parking",
+      "version": "2.2.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/smol-rs/parking",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT",
+        "LICENSE-THIRD-PARTY"
       ],
       "upstream_notice_review_required": false
     },
@@ -3838,6 +3575,19 @@
       "upstream_notice_review_required": false
     },
     {
+      "name": "pastey",
+      "version": "0.2.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/as1100k/pastey",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
       "name": "percent-encoding",
       "version": "2.3.2",
       "declared_license": "MIT OR Apache-2.0",
@@ -3852,31 +3602,7 @@
     },
     {
       "name": "phf",
-      "version": "0.13.1",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-phf/rust-phf",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "phf",
       "version": "0.14.0",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-phf/rust-phf",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "phf_codegen",
-      "version": "0.13.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3900,18 +3626,6 @@
     },
     {
       "name": "phf_generator",
-      "version": "0.13.1",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-phf/rust-phf",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "phf_generator",
       "version": "0.14.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
@@ -3924,31 +3638,7 @@
     },
     {
       "name": "phf_macros",
-      "version": "0.13.1",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-phf/rust-phf",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "phf_macros",
       "version": "0.14.0",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-phf/rust-phf",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "phf_shared",
-      "version": "0.13.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -3984,7 +3674,7 @@
     },
     {
       "name": "pin-project-lite",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4010,7 +3700,7 @@
     },
     {
       "name": "plist",
-      "version": "1.10.4",
+      "version": "1.10.5",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4135,63 +3825,11 @@
     },
     {
       "name": "proc-macro-crate",
-      "version": "1.3.1",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/bkchr/proc-macro-crate",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "proc-macro-crate",
-      "version": "2.0.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/bkchr/proc-macro-crate",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "proc-macro-crate",
       "version": "3.5.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/bkchr/proc-macro-crate",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "proc-macro-error",
-      "version": "1.0.4",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://gitlab.com/CreepySkeleton/proc-macro-error",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "proc-macro-error-attr",
-      "version": "1.0.4",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://gitlab.com/CreepySkeleton/proc-macro-error",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -4223,7 +3861,7 @@
     },
     {
       "name": "pxfm",
-      "version": "0.1.30",
+      "version": "0.2.1",
       "declared_license": "BSD-3-Clause OR Apache-2.0",
       "selected_license": "Apache-2.0",
       "origin": "crates.io",
@@ -4296,39 +3934,13 @@
     },
     {
       "name": "r-efi",
-      "version": "6.0.0",
+      "version": "7.2.0",
       "declared_license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/r-efi/r-efi",
       "local_notice_files": [],
       "upstream_notice_review_required": true
-    },
-    {
-      "name": "rand",
-      "version": "0.10.4",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-random/rand",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "rand_core",
-      "version": "0.10.1",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-random/rand_core",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
     },
     {
       "name": "range-alloc",
@@ -4345,7 +3957,7 @@
     },
     {
       "name": "rangemap",
-      "version": "1.8.0",
+      "version": "1.9.0",
       "declared_license": "MIT/Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4404,32 +4016,6 @@
       "repository": "https://gitlab.redox-os.org/redox-os/users",
       "local_notice_files": [
         "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "ref-cast",
-      "version": "1.0.27",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/dtolnay/ref-cast",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "ref-cast-impl",
-      "version": "1.0.27",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/dtolnay/ref-cast",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
       ],
       "upstream_notice_review_required": false
     },
@@ -4500,7 +4086,7 @@
     },
     {
       "name": "resvg",
-      "version": "0.50.0",
+      "version": "0.51.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4551,7 +4137,7 @@
     },
     {
       "name": "roxmltree",
-      "version": "0.21.2",
+      "version": "0.21.3",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4577,7 +4163,7 @@
     },
     {
       "name": "rustc-hash",
-      "version": "2.1.3",
+      "version": "2.1.4",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4617,7 +4203,7 @@
     },
     {
       "name": "rustls",
-      "version": "0.23.46",
+      "version": "0.23.49",
       "declared_license": "Apache-2.0 OR ISC OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4721,7 +4307,7 @@
     },
     {
       "name": "schannel",
-      "version": "0.1.30",
+      "version": "0.1.31",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4734,30 +4320,6 @@
     {
       "name": "schemars",
       "version": "0.8.22",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/GREsau/schemars",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "schemars",
-      "version": "0.9.0",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/GREsau/schemars",
-      "local_notice_files": [
-        "LICENSE"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "schemars",
-      "version": "1.2.3",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4833,16 +4395,6 @@
     },
     {
       "name": "selectors",
-      "version": "0.38.0",
-      "declared_license": "MPL-2.0",
-      "selected_license": "MPL-2.0",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/stylo",
-      "local_notice_files": [],
-      "upstream_notice_review_required": true
-    },
-    {
-      "name": "selectors",
       "version": "0.41.0",
       "declared_license": "MPL-2.0",
       "selected_license": "MPL-2.0",
@@ -4866,7 +4418,7 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4892,7 +4444,7 @@
     },
     {
       "name": "serde_core",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4905,7 +4457,7 @@
     },
     {
       "name": "serde_derive",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4931,7 +4483,7 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -4949,19 +4501,6 @@
       "selected_license": "MIT",
       "origin": "crates.io",
       "repository": "https://github.com/dtolnay/serde-repr",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "serde_spanned",
-      "version": "0.6.9",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/toml-rs/toml",
       "local_notice_files": [
         "LICENSE-APACHE",
         "LICENSE-MIT"
@@ -5035,19 +4574,6 @@
     },
     {
       "name": "servo_arc",
-      "version": "0.4.3",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/stylo",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "servo_arc",
       "version": "0.5.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -5061,20 +4587,7 @@
     },
     {
       "name": "sha2",
-      "version": "0.10.9",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/RustCrypto/hashes",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "sha2",
-      "version": "0.11.1",
+      "version": "0.11.3",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5112,7 +4625,7 @@
     },
     {
       "name": "simd_cesu8",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5151,7 +4664,7 @@
     },
     {
       "name": "siphasher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5202,7 +4715,7 @@
     },
     {
       "name": "socket2",
-      "version": "0.6.5",
+      "version": "0.6.7",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5214,21 +4727,8 @@
       "upstream_notice_review_required": false
     },
     {
-      "name": "softbuffer",
-      "version": "0.4.8",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/rust-windowing/softbuffer",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
       "name": "soup3",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5240,7 +4740,7 @@
     },
     {
       "name": "soup3-sys",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5327,34 +4827,8 @@
       "upstream_notice_review_required": false
     },
     {
-      "name": "string_cache",
-      "version": "0.9.0",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/string-cache",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
       "name": "string_cache_codegen",
       "version": "0.11.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/string-cache",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "string_cache_codegen",
-      "version": "0.6.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5430,19 +4904,6 @@
     },
     {
       "name": "syn",
-      "version": "1.0.109",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/dtolnay/syn",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "syn",
       "version": "2.0.119",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -5469,7 +4930,7 @@
     },
     {
       "name": "sync_wrapper",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "declared_license": "Apache-2.0",
       "selected_license": "Apache-2.0",
       "origin": "crates.io",
@@ -5493,7 +4954,7 @@
     },
     {
       "name": "system-configuration",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5519,7 +4980,20 @@
     },
     {
       "name": "system-deps",
-      "version": "6.2.2",
+      "version": "7.0.8",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/gdesmott/system-deps",
+      "local_notice_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "system-deps",
+      "version": "9.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5532,7 +5006,7 @@
     },
     {
       "name": "tao",
-      "version": "0.37.3",
+      "version": "0.38.0",
       "declared_license": "Apache-2.0",
       "selected_license": "Apache-2.0",
       "origin": "crates.io",
@@ -5572,7 +5046,7 @@
     },
     {
       "name": "target-lexicon",
-      "version": "0.12.16",
+      "version": "0.13.5",
       "declared_license": "Apache-2.0 WITH LLVM-exception",
       "selected_license": "Apache-2.0 WITH LLVM-exception",
       "origin": "crates.io",
@@ -5584,7 +5058,7 @@
     },
     {
       "name": "tauri",
-      "version": "2.12.7",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5597,7 +5071,7 @@
     },
     {
       "name": "tauri-build",
-      "version": "2.7.6",
+      "version": "2.8.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5610,7 +5084,7 @@
     },
     {
       "name": "tauri-codegen",
-      "version": "2.7.6",
+      "version": "2.8.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5623,7 +5097,7 @@
     },
     {
       "name": "tauri-macros",
-      "version": "2.7.6",
+      "version": "2.8.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5636,7 +5110,7 @@
     },
     {
       "name": "tauri-plugin",
-      "version": "2.7.4",
+      "version": "2.8.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5660,7 +5134,7 @@
     },
     {
       "name": "tauri-runtime",
-      "version": "2.12.4",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5673,7 +5147,7 @@
     },
     {
       "name": "tauri-runtime-wry",
-      "version": "2.12.5",
+      "version": "2.14.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5686,7 +5160,7 @@
     },
     {
       "name": "tauri-utils",
-      "version": "2.10.4",
+      "version": "2.11.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5892,7 +5366,7 @@
     },
     {
       "name": "tokio",
-      "version": "1.54.1",
+      "version": "1.54.2",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5929,33 +5403,7 @@
     },
     {
       "name": "toml",
-      "version": "0.8.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/toml-rs/toml",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "toml",
-      "version": "1.2.2+spec-1.1.0",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/toml-rs/toml",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "toml_datetime",
-      "version": "0.6.3",
+      "version": "1.2.3+spec-1.1.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -5981,33 +5429,7 @@
     },
     {
       "name": "toml_edit",
-      "version": "0.19.15",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/toml-rs/toml",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "toml_edit",
-      "version": "0.20.2",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/toml-rs/toml",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "toml_edit",
-      "version": "0.25.20+spec-1.1.0",
+      "version": "0.25.21+spec-1.1.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6020,7 +5442,7 @@
     },
     {
       "name": "toml_parser",
-      "version": "1.1.6+spec-1.1.0",
+      "version": "1.1.7+spec-1.1.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6106,7 +5528,7 @@
     },
     {
       "name": "tracing-core",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6118,7 +5540,7 @@
     },
     {
       "name": "tray-icon",
-      "version": "0.25.1",
+      "version": "0.27.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6252,7 +5674,7 @@
     },
     {
       "name": "unicode-segmentation",
-      "version": "1.13.3",
+      "version": "1.14.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6315,7 +5737,7 @@
     },
     {
       "name": "usvg",
-      "version": "0.50.0",
+      "version": "0.51.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6647,19 +6069,6 @@
     },
     {
       "name": "web_atoms",
-      "version": "0.2.6",
-      "declared_license": "MIT OR Apache-2.0",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/servo/html5ever",
-      "local_notice_files": [
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "web_atoms",
       "version": "0.3.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -6673,7 +6082,7 @@
     },
     {
       "name": "webkit2gtk",
-      "version": "2.0.2",
+      "version": "3.1.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6685,7 +6094,7 @@
     },
     {
       "name": "webkit2gtk-sys",
-      "version": "2.0.2",
+      "version": "3.1.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6765,7 +6174,7 @@
     },
     {
       "name": "wgpu",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6778,7 +6187,7 @@
     },
     {
       "name": "wgpu-core",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6791,7 +6200,7 @@
     },
     {
       "name": "wgpu-core-deps-apple",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6804,7 +6213,7 @@
     },
     {
       "name": "wgpu-core-deps-emscripten",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6816,8 +6225,21 @@
       "upstream_notice_review_required": false
     },
     {
-      "name": "wgpu-core-deps-windows-linux-android",
-      "version": "30.0.2",
+      "name": "wgpu-core-deps-linux-android-bsd",
+      "version": "31.0.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/gfx-rs/wgpu",
+      "local_notice_files": [
+        "LICENSE.APACHE",
+        "LICENSE.MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "wgpu-core-deps-windows",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6830,7 +6252,7 @@
     },
     {
       "name": "wgpu-hal",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6843,7 +6265,20 @@
     },
     {
       "name": "wgpu-naga-bridge",
-      "version": "30.0.2",
+      "version": "31.0.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/gfx-rs/wgpu",
+      "local_notice_files": [
+        "LICENSE.APACHE",
+        "LICENSE.MIT"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "wgpu-sync",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -6856,7 +6291,7 @@
     },
     {
       "name": "wgpu-types",
-      "version": "30.0.2",
+      "version": "31.0.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7008,6 +6443,19 @@
     },
     {
       "name": "windows-link",
+      "version": "0.101.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/microsoft/windows-rs",
+      "local_notice_files": [
+        "license-apache-2.0",
+        "license-mit"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "windows-link",
       "version": "0.2.1",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
@@ -7034,7 +6482,20 @@
     },
     {
       "name": "windows-registry",
-      "version": "0.6.1",
+      "version": "0.101.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/microsoft/windows-rs",
+      "local_notice_files": [
+        "license-apache-2.0",
+        "license-mit"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "windows-result",
+      "version": "0.101.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7060,7 +6521,33 @@
     },
     {
       "name": "windows-strings",
+      "version": "0.101.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/microsoft/windows-rs",
+      "local_notice_files": [
+        "license-apache-2.0",
+        "license-mit"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "windows-strings",
       "version": "0.5.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "selected_license": "MIT",
+      "origin": "crates.io",
+      "repository": "https://github.com/microsoft/windows-rs",
+      "local_notice_files": [
+        "license-apache-2.0",
+        "license-mit"
+      ],
+      "upstream_notice_review_required": false
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.101.0",
       "declared_license": "MIT OR Apache-2.0",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7359,18 +6846,6 @@
     },
     {
       "name": "winnow",
-      "version": "0.5.40",
-      "declared_license": "MIT",
-      "selected_license": "MIT",
-      "origin": "crates.io",
-      "repository": "https://github.com/winnow-rs/winnow",
-      "local_notice_files": [
-        "LICENSE-MIT"
-      ],
-      "upstream_notice_review_required": false
-    },
-    {
-      "name": "winnow",
       "version": "1.0.5",
       "declared_license": "MIT",
       "selected_license": "MIT",
@@ -7421,7 +6896,7 @@
     },
     {
       "name": "wry",
-      "version": "0.57.3",
+      "version": "0.58.2",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7509,7 +6984,7 @@
     },
     {
       "name": "zerocopy",
-      "version": "0.8.64",
+      "version": "0.8.66",
       "declared_license": "BSD-2-Clause OR Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7523,7 +6998,7 @@
     },
     {
       "name": "zerocopy-derive",
-      "version": "0.8.64",
+      "version": "0.8.66",
       "declared_license": "BSD-2-Clause OR Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7623,7 +7098,7 @@
     },
     {
       "name": "zip",
-      "version": "9.8.1",
+      "version": "9.9.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7635,7 +7110,7 @@
     },
     {
       "name": "zlib-rs",
-      "version": "0.6.8",
+      "version": "0.6.9",
       "declared_license": "Zlib",
       "selected_license": "Zlib",
       "origin": "crates.io",
@@ -7659,7 +7134,7 @@
     },
     {
       "name": "zune-core",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "declared_license": "MIT OR Apache-2.0 OR Zlib",
       "selected_license": "MIT",
       "origin": "crates.io",
@@ -7689,7 +7164,7 @@
   "npm": [
     {
       "package_path": "node_modules/@oxc-project/types",
-      "version": "0.156.0",
+      "version": "0.161.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7701,7 +7176,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-android-arm-eabi",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7711,7 +7186,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-android-arm64",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7721,7 +7196,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-darwin-arm64",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7731,7 +7206,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-darwin-x64",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7741,7 +7216,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-freebsd-x64",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7751,7 +7226,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-arm-gnueabihf",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7761,7 +7236,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-arm64-gnu",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7771,7 +7246,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-arm64-musl",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7781,7 +7256,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-ppc64-gnu",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7791,7 +7266,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-s390x-gnu",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7801,7 +7276,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-x64-gnu",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7811,7 +7286,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-linux-x64-musl",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7821,7 +7296,17 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-openharmony-arm64",
-      "version": "1.2.18",
+      "version": "1.4.0",
+      "declared_license": "MIT",
+      "selected_license": "MIT",
+      "dev": true,
+      "optional": true,
+      "installed": false,
+      "local_notice_files": []
+    },
+    {
+      "package_path": "node_modules/@rolldown/binding-wasm32-wasi",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7831,7 +7316,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-win32-arm64-msvc",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7841,7 +7326,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/binding-win32-x64-msvc",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7851,7 +7336,7 @@
     },
     {
       "package_path": "node_modules/@rolldown/pluginutils",
-      "version": "1.0.1",
+      "version": "1.1.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7863,7 +7348,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/api",
-      "version": "2.12.5",
+      "version": "2.13.0",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": false,
@@ -7876,7 +7361,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7889,7 +7374,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-darwin-arm64",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7899,7 +7384,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-darwin-x64",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7909,7 +7394,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-arm-gnueabihf",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7919,7 +7404,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-arm64-gnu",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7929,7 +7414,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-arm64-musl",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7939,7 +7424,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-riscv64-gnu",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7949,7 +7434,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-x64-gnu",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7959,7 +7444,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-linux-x64-musl",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7969,7 +7454,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-win32-arm64-msvc",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7979,7 +7464,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-win32-ia32-msvc",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7989,7 +7474,7 @@
     },
     {
       "package_path": "node_modules/@tauri-apps/cli-win32-x64-msvc",
-      "version": "2.12.6",
+      "version": "2.13.1",
       "declared_license": "Apache-2.0 OR MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -7999,7 +7484,7 @@
     },
     {
       "package_path": "node_modules/@types/react",
-      "version": "19.3.0",
+      "version": "19.3.3",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -8226,7 +7711,7 @@
     },
     {
       "package_path": "node_modules/@vitejs/plugin-react",
-      "version": "6.3.0",
+      "version": "6.3.1",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -8421,6 +7906,16 @@
       ]
     },
     {
+      "package_path": "node_modules/napi-windows-process-start-time",
+      "version": "0.1.0",
+      "declared_license": "MIT",
+      "selected_license": "MIT",
+      "dev": true,
+      "optional": true,
+      "installed": false,
+      "local_notice_files": []
+    },
+    {
       "package_path": "node_modules/picocolors",
       "version": "1.1.1",
       "declared_license": "ISC",
@@ -8446,7 +7941,7 @@
     },
     {
       "package_path": "node_modules/postcss",
-      "version": "8.5.33",
+      "version": "8.5.35",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -8482,7 +7977,7 @@
     },
     {
       "package_path": "node_modules/rolldown",
-      "version": "1.2.18",
+      "version": "1.4.0",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -8507,7 +8002,7 @@
     },
     {
       "package_path": "node_modules/source-map-js",
-      "version": "1.2.4",
+      "version": "1.3.0",
       "declared_license": "BSD-3-Clause",
       "selected_license": "BSD-3-Clause",
       "dev": true,
@@ -8544,7 +8039,7 @@
     },
     {
       "package_path": "node_modules/vite",
-      "version": "8.3.8",
+      "version": "8.4.2",
       "declared_license": "MIT",
       "selected_license": "MIT",
       "dev": true,
@@ -8556,13 +8051,6 @@
     }
   ],
   "mpl_sources": [
-    {
-      "name": "cssparser",
-      "version": "0.37.0",
-      "file": "sources/cssparser-0.37.0.crate",
-      "sha256": "8c9cdaae01d5ed7882b04d795e7f752f46ff52d2fa3b50a20d28c464510bba98",
-      "modified": false
-    },
     {
       "name": "cssparser",
       "version": "0.38.0",
@@ -8589,13 +8077,6 @@
       "version": "0.2.0",
       "file": "sources/option-ext-0.2.0.crate",
       "sha256": "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d",
-      "modified": false
-    },
-    {
-      "name": "selectors",
-      "version": "0.38.0",
-      "file": "sources/selectors-0.38.0.crate",
-      "sha256": "8adfa1c298912827b8a28b223b3b874357397ae706e6190acd9bf28cee99114d",
       "modified": false
     },
     {

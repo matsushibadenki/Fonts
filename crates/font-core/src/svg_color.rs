@@ -433,7 +433,7 @@ fn prepare(
                 return Err("color_svg_limit");
             }
             refs.extend(references(value)?);
-            // resvg's vector paint interpolation is sRGB. Do not silently reinterpret linearRGB.
+            // Keep the application's validated sRGB subset across renderer upgrades.
             if name == "color-interpolation" && !matches!(value.trim(), "sRGB" | "auto" | "inherit")
             {
                 return Err("color_svg_unsupported");
@@ -618,16 +618,19 @@ pub(crate) fn render(
             f32::from(face.units_per_em()),
         )
         .ok_or("color_svg_invalid")?,
-        // Defense in depth: never use the default resolver, which can read local files.
-        image_href_resolver: usvg::ImageHrefResolver {
-            resolve_data: Box::new(|mime, bytes, _| {
-                (mime == "image/png").then_some(usvg::ImageKind::PNG(bytes))
-            }),
-            resolve_string: Box::new(|_, _| None),
-        },
         ..Default::default()
     };
-    let tree = usvg::Tree::from_str(&prepared, &options).map_err(|_| "color_svg_invalid")?;
+    // Defense in depth: never use the default resolver, which can read local files.
+    let resolvers = usvg::Resolvers {
+        image_href: usvg::ImageHrefResolver {
+            resolve_data: Box::new(|mime, bytes, _, _| {
+                (mime == "image/png").then_some(usvg::ImageKind::PNG(bytes))
+            }),
+            resolve_string: Box::new(|_, _, _| None),
+        },
+    };
+    let tree =
+        usvg::Tree::from_str(&prepared, &options, &resolvers).map_err(|_| "color_svg_invalid")?;
     let scale = size as f32 / f32::from(face.units_per_em());
     // OpenType SVG is y-down with origin on the baseline. Do not flip it like COLR.
     let ts =

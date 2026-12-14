@@ -50,6 +50,7 @@ fn curved_boolean_result_renders_fill_hole_and_editable_handles() {
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let v = Viewport {
         width: 256.,

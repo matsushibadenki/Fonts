@@ -77,6 +77,7 @@ impl Gpu {
             format: wgpu::TextureFormat::Rgba8Unorm,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         self.render_meshes(
             &texture.create_view(&Default::default()),
@@ -113,7 +114,9 @@ impl Gpu {
                 depth_or_array_layers: 1,
             },
         );
-        self.queue.submit([encoder.finish()]);
+        self.queue
+            .submit([encoder.finish()])
+            .ok_or("GPU submission failed")?;
         let (tx, rx) = std::sync::mpsc::sync_channel(1);
         buffer
             .slice(..)

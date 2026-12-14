@@ -563,6 +563,7 @@ impl Gpu {
                 format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             })
         };
         let mut attachments = self.attachments.borrow_mut();
@@ -629,7 +630,9 @@ impl Gpu {
                 pass.draw(0..m.decoration.len() as u32, 0..1);
             }
         }
-        self.queue.submit([encoder.finish()]);
+        self.queue
+            .submit([encoder.finish()])
+            .ok_or("GPU submission failed")?;
         Ok(())
     }
 }

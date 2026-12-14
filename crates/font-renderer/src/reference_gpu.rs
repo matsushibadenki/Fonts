@@ -45,6 +45,7 @@ fn images_render_orientation_alpha_rotation_order_and_outline_with_texture_reuse
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let render = |images: &[ReferenceImage], selected, contours: &[Contour]| {
         let mut m = mesh_options(contours, v, false, true, false).unwrap();

@@ -114,6 +114,19 @@ fn pdf_paths_and_form_matrix() {
     assert!(decode("pdf", &pdf("BT (text) Tj ET", false)).is_err());
 }
 #[test]
+fn pdf_fractional_coordinates_keep_double_precision() {
+    let contours = decode(
+        "pdf",
+        &pdf(
+            "100.123456789 20.987654321 m 101.123456789 21.987654321 l S",
+            false,
+        ),
+    )
+    .unwrap();
+    assert!((contours[0].start[0] - 100.123456789).abs() < 1e-10);
+    assert!((contours[0].start[1] - 20.987654321).abs() < 1e-10);
+}
+#[test]
 fn aicb_never_executes_postscript() {
     let c = decode(
         "aicb",
