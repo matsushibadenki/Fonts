@@ -4,6 +4,7 @@ pub(crate) mod cff_hint;
 pub mod cmap;
 mod legacy;
 mod postscript;
+pub(crate) mod type1_hint;
 pub mod woff2;
 use crate::{font_io::Result, FontDocument};
 pub use legacy::{cid_system, info as legacy_info, legacy_import};
@@ -132,6 +133,3 @@ pub fn export(doc: &FontDocument, format: Format) -> Result<Vec<u8>> {
         Format::Cmap => cmap::export(doc),
     }
 }
-
-pub(crate) use legacy::type1_encoding;
-pub(crate) use postscript::type1_with_name;

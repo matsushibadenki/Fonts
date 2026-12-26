@@ -242,13 +242,7 @@ pub(super) fn expand_aliases(doc: &FontDocument) -> Result<FontDocument> {
     Ok(doc)
 }
 pub fn type1(doc: &FontDocument, pfb: bool) -> Result<Vec<u8>> {
-    type1_with_name(doc, pfb, &ps_name(&doc.family))
-}
-
-pub(crate) fn type1_with_name(doc: &FontDocument, pfb: bool, name: &str) -> Result<Vec<u8>> {
-    if ps_name(name) != name {
-        return Err("hinting_invalid".into());
-    }
+    let name = ps_name(&doc.family);
     let doc = expand_aliases(doc)?;
     let b = bounds(&doc);
     let matrix = 1. / f64::from(doc.units_per_em);
@@ -263,17 +257,37 @@ pub(crate) fn type1_with_name(doc: &FontDocument, pfb: bool, name: &str) -> Resu
         }
     }
     clear.push_str("readonly def\ncurrentdict end\ncurrentfile eexec\n");
+    write_type1(clear, pfb, &names, doc.glyphs.values().map(charstring))
+}
+
+pub(super) fn write_type1(
+    clear: String,
+    pfb: bool,
+    names: &[String],
+    programs: impl Iterator<Item = Result<Vec<u8>>>,
+) -> Result<Vec<u8>> {
     let mut private=b"\0\0\0\0dup /Private 8 dict dup begin\n/RD {string currentfile exch readstring pop} executeonly def\n/ND {noaccess def} executeonly def\n/NP {noaccess put} executeonly def\n/lenIV 4 def\n/password 5839 def\n/MinFeature {16 16} def\n/BlueValues [] def\n/Subrs 0 array def\n2 index /CharStrings ".to_vec();
-    private.extend(format!("{} dict dup begin\n", doc.glyphs.len()).as_bytes());
-    for (g, name) in doc.glyphs.values().zip(&names) {
+    private.extend(format!("{} dict dup begin\n", names.len()).as_bytes());
+    for (program, name) in programs.zip(names) {
         let mut data = vec![0; 4];
-        data.extend(charstring(g)?);
+        data.extend(program?);
+        if private.len() + data.len() > crate::font_io::MAX_FONT_BYTES as usize {
+            return Err("font_too_large".into());
+        }
         let data = encrypt(&data, 4330);
         private.extend(format!("/{name} {} RD ", data.len()).as_bytes());
         private.extend(data);
         private.extend(b" ND\n");
     }
     private.extend(b"end end readonly put noaccess put\ndup /FontName get exch definefont pop\nmark currentfile closefile\n");
+    let encoded_len = if pfb {
+        private.len() + 20
+    } else {
+        private.len() * 2 + private.len().div_ceil(32)
+    };
+    if clear.len() + encoded_len + 526 > crate::font_io::MAX_FONT_BYTES as usize {
+        return Err("font_too_large".into());
+    }
     let encrypted = encrypt(&private, 55665);
     let trailer = format!("{}\ncleartomark\n", "0".repeat(512)).into_bytes();
     if pfb {

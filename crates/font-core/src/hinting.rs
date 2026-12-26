@@ -214,23 +214,7 @@ pub fn export(bytes: &[u8], index: u32, remove: bool) -> Result<Vec<u8>> {
         if !remove {
             return Ok(bytes.to_vec());
         }
-        let original = crate::font_formats::legacy_import(bytes, index)?;
-        let mut document = original.clone();
-        if let Some(family) = document.family.strip_suffix(" Edited") {
-            document.family = family.to_owned();
-        }
-        let name =
-            crate::font_names::embedded_postscript_name(bytes, index).ok_or("hinting_invalid")?;
-        let output = crate::font_formats::type1_with_name(&document, extension == "pfb", &name)?;
-        let actual = crate::font_formats::legacy_import(&output, 0)?;
-        if !original.same_font_data(&actual)
-            || crate::font_names::embedded_postscript_name(&output, 0).as_deref() != Some(&name)
-            || crate::font_formats::type1_encoding(bytes, index)?
-                != crate::font_formats::type1_encoding(&output, 0)?
-        {
-            return Err("hinting_invalid".into());
-        }
-        return Ok(output);
+        return crate::font_formats::type1_hint::remove(bytes, index, extension == "pfb");
     }
 
     if bytes.starts_with(&[1, 0]) {

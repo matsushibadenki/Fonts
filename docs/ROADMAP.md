@@ -64,7 +64,8 @@
 - 🟢 [Done] Adobe psautohintによる静的CFF1／CID-CFFの自動ヒント生成。OTF／単体CFF／CFF WOFF2、三言語UI、輪郭・文字対応の保持検証。
 - 🟢 [Done] 小サイズ比較。元のヒント／ヒントなし／自動生成を9・12・16・24ppemで並べ、サンプル入力、1×／2×、未収録文字数、三言語UIを実装。[仕様](hinting-comparison.md)。
 - 🟢 [Done] Type 1 PFA／PFBのヒントなし再出力。輪郭・字幅・エンコーディングを照合し、保持できる場合に同じ形式で出力。
-- 🟠 [Next] Type 1で再生成による保持が難しい書体の対応拡張。
+- 🟢 [Done] Type 1の描画命令から直接ヒントを除去。独自の字形名・複数の符号枠を保持し、小サイズで除去前後を比較できる。[範囲と制限](hinting.md)。
+- 🟠 [Next] Type 1のFlexを含む字形で、輪郭の再生成に頼らず描画精度を保持する。
 - 🔴 [Later] CFF2用ヒント生成、命令編集。
 - ⭕️ [Pending] Windows/Linux実機、外部アプリでの小サイズ表示。
 
@@ -299,7 +300,7 @@ Rust全体テスト253件と追加の容量事前検証1件、Clippy（全target
 - 🟢 [Done] 可変軸の範囲・既定値編集、可変出力、軸状態の保存・復旧。[仕様](variable-projects.md)。
 - 🟢 [Done] TrueType／CFF2・合成グリフのマスター編集、全マスターの点構成変更、原点保持・出力検証。[操作と保護条件](variable-masters.md)。
 - 🟢 [Done] 画像トレース。白黒輪郭抽出・簡略化、三言語UI、wgpuプレビュー、Undo/Redo、保存・復旧へ接続。[仕様](image-tracing.md)。
-- 🟢 [Done] WOFF2のglyf／loca／hmtx専用変換。物理点・ヒント・可変・カラー情報を保持し、無変換より小さく意味比較を通る場合のみ採用。[仕様](woff2.md)。🔴 [Later] Type 1直接dehint・CFF2用ヒント生成・命令編集。
+- 🟢 [Done] WOFF2のglyf／loca／hmtx専用変換。物理点・ヒント・可変・カラー情報を保持し、無変換より小さく意味比較を通る場合のみ採用。[仕様](woff2.md)。🟢 [Done] Type 1の直接ヒント除去（対応範囲は[仕様](hinting.md)を参照）。🔴 [Later] CFF2用ヒント生成・命令編集。
 - ⭕️ [Pending] 実機・周辺機器・外部アプリが必要な検証は各項目の条件を維持し、未検証のままDoneに変更しない。
 
 ## 外部組版情報・縦組み・IVS（2026-11-06）
@@ -320,7 +321,7 @@ Rust全体テスト253件と追加の容量事前検証1件、Clippy（全target
 
 Rust506テスト、Clippy、型検査／Vite、自己完結検査、三言語×2幅のUI操作が成功。保存後のgvar／CFF2カラーを実GPUで読み戻して成功。可変カーニング・合字・IVSの静的化も検証した。
 
-🟢 [Done] 可変輪郭・マスター編集（後続のv8工程まで実装）。🟢 [Done] 画像トレース。白黒輪郭抽出・簡略化、三言語UI、wgpuプレビュー、Undo/Redo、保存・復旧へ接続。[仕様](image-tracing.md)。🟢 [Done] WOFF2専用変換。🟠 [Next] Type 1直接dehint。🔴 [Later] CFF2ヒント生成・命令編集。
+🟢 [Done] 可変輪郭・マスター編集（後続のv8工程まで実装）。🟢 [Done] 画像トレース。白黒輪郭抽出・簡略化、三言語UI、wgpuプレビュー、Undo/Redo、保存・復旧へ接続。[仕様](image-tracing.md)。🟢 [Done] WOFF2専用変換。🟢 [Done] Type 1の直接ヒント除去（基本命令）。🔴 [Later] CFF2ヒント生成・命令編集。
 
 ## マスター編集の実装履歴
 
@@ -389,7 +390,7 @@ Rust506テスト、Clippy、型検査／Vite、自己完結検査、三言語×2
 
 🟢 [Done] MITのWOFF2参照実装を固定コミットで同梱し、glyf／locaにhmtxを組み合わせた専用変換を追加。圧縮・展開はRust Brotliを使い、外部ツール不要。従来の無変換候補より小さく、点の順序・座標・輪郭・bbox・ヒント命令・合成参照と他テーブルを保持する場合だけ採用する。可変／カラー／コレクション・マスター出力、既存の三言語UI・worker・保存後検証へ接続。512グリフで8,384B→3,400B、Chromeで全幅・全描画画素一致。[対応範囲](woff2.md)。
 
-🟠 [Next] Type 1の直接dehint。🔴 [Later] CFF2用ヒント生成、命令編集。⭕️ [Pending] 別OS・ブラウザー・広範な実書体の追加確認。
+🟢 [Done] Type 1の直接ヒント除去（基本命令）。🔴 [Later] CFF2用ヒント生成、命令編集。⭕️ [Pending] 別OS・ブラウザー・広範な実書体の追加確認。
 
 専用変換の最終検証：Rust578件成功・失敗0件（除外18件）、Clippy全target警告なし。Chromeの4品質×2形式と512グリフの幅・画素比較、整形・差分・自己完結検査・MIT告知収集が成功。
 

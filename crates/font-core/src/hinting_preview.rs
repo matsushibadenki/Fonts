@@ -17,41 +17,62 @@ pub fn compare(bytes: &[u8], index: u32, text: &str) -> Result<Preview> {
         return Err("hinting_sample".into());
     }
     let info = hinting::info(bytes, index)?;
-    if !info.can_autohint {
+    let type1 = matches!(info.extension.as_str(), "pfa" | "pfb");
+    if !info.can_autohint && !type1 {
         return Err("autohint_unsupported".into());
     }
     let original = hinting::export(bytes, index, false)?;
     let removed = hinting::export(bytes, index, true)?;
-    let generated = hinting::autohint(bytes, index);
+    let generated = info
+        .can_autohint
+        .then(|| hinting::autohint(bytes, index))
+        .transpose();
     let library = freetype::Library::init().map_err(|_| "hinting_preview")?;
-    let source = library
-        .new_memory_face(original.clone(), 0)
-        .map_err(|_| "hinting_preview")?;
-    let missing = text
-        .chars()
-        .filter(|c| source.get_char_index(*c as usize).is_none())
-        .count();
-    drop(source);
+    let mut missing = 0;
     let mut images = vec![];
-    for (font, unhinted) in [(&original, false), (&removed, true)]
-        .into_iter()
-        .chain(generated.as_ref().ok().map(|b| (b, false)))
-    {
+    for (font, unhinted) in [(&original, false), (&removed, true)].into_iter().chain(
+        generated
+            .as_ref()
+            .ok()
+            .and_then(Option::as_ref)
+            .map(|b| (b, false)),
+    ) {
         let face = library
             .new_memory_face(font.clone(), 0)
             .map_err(|_| "hinting_preview")?;
+        // A custom Type 1 encoding can map slot 65 to an arbitrary logo.
+        // SAFETY: the face is live, and FreeType owns the selected charmap.
+        let usable = !type1
+            || unsafe {
+                freetype::ffi::FT_Select_Charmap(
+                    face.raw() as *const _ as _,
+                    freetype::ffi::FT_ENCODING_UNICODE,
+                ) == 0
+            };
+        let glyphs: Vec<_> = text
+            .chars()
+            .map(|c| {
+                if usable {
+                    face.get_char_index(c as usize).unwrap_or(0)
+                } else {
+                    0
+                }
+            })
+            .collect();
+        if images.is_empty() {
+            missing = glyphs.iter().filter(|&&id| id == 0).count();
+        }
         for size in SIZES {
             face.set_pixel_sizes(0, size)
                 .map_err(|_| "hinting_preview")?;
             let mut image = GrayImage::from_pixel(320, 64, image::Luma([255]));
             let mut pen: freetype::ffi::FT_Pos = 8 * 64;
-            for c in text.chars() {
+            for &id in &glyphs {
                 let mut flags = LoadFlag::RENDER | LoadFlag::NO_AUTOHINT | LoadFlag::NO_BITMAP;
                 if unhinted {
                     flags |= LoadFlag::NO_HINTING;
                 }
-                face.load_char(c as usize, flags)
-                    .map_err(|_| "hinting_preview")?;
+                face.load_glyph(id, flags).map_err(|_| "hinting_preview")?;
                 let slot = face.glyph();
                 let bitmap = slot.bitmap();
                 if bitmap.width() > 0 && bitmap.rows() > 0 {

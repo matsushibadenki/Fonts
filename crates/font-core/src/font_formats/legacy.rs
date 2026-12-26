@@ -355,11 +355,41 @@ pub fn legacy_import(bytes: &[u8], index: u32) -> Result<FontDocument> {
     Ok(doc)
 }
 
-pub(crate) fn type1_encoding(bytes: &[u8], index: u32) -> Result<Vec<(usize, u32)>> {
-    let library = freetype::Library::init().map_err(|_| "font_engine_unavailable")?;
-    let face = library
-        .new_memory_face(bytes.to_vec(), index as isize)
-        .map_err(|_| "font_invalid")?;
+pub(super) fn type1_font_info(face: &freetype::Face) -> Result<String> {
+    use super::postscript::ps_string;
+    let mut info = std::mem::MaybeUninit::<PsInfo>::zeroed();
+    // SAFETY: the face owns the strings for the duration of this call.
+    let (info, flags) = unsafe {
+        let raw = face.raw() as *const _ as _;
+        if FT_Get_PS_Font_Info(raw, info.as_mut_ptr()) != 0 {
+            return Err("hinting_invalid".into());
+        }
+        (info.assume_init(), ffi::FT_Get_FSType_Flags(raw))
+    };
+    let mut out = String::from("/FontInfo 10 dict dup begin\n");
+    for (key, value) in [
+        ("version", info.version),
+        ("Notice", info.notice),
+        ("FullName", info.full_name),
+        ("FamilyName", info.family_name),
+        ("Weight", info.weight),
+    ] {
+        if !value.is_null() {
+            out.push_str(&format!(
+                "/{key} ({}) def\n",
+                ps_string(&ps_text(value, true))
+            ));
+        }
+    }
+    out.push_str(&format!(
+        "/ItalicAngle {} def\n/isFixedPitch {} def\n/UnderlinePosition {} def\n/UnderlineThickness {} def\n/FSType {flags} def\nend readonly def\n",
+        info.italic_angle as f64 / 65536., info.is_fixed_pitch != 0,
+        info.underline_position, info.underline_thickness
+    ));
+    Ok(out)
+}
+
+pub(super) fn type1_encoding(face: &freetype::Face) -> Result<Vec<(usize, u32)>> {
     for encoding in [
         ffi::FT_ENCODING_ADOBE_STANDARD,
         ffi::FT_ENCODING_ADOBE_EXPERT,
